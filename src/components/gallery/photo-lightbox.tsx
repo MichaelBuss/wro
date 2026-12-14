@@ -169,13 +169,14 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
         // through the chrome gutter looked messy there); the roomier large
         // layout keeps its slightly-translucent scrim.
         'compact-wide:bg-black compact-tall:bg-black',
-        // compact-wide: a fixed-width chrome column on the window-control side
-        // (macOS left / Windows right, chosen by the <html data-controls>
-        // attribute) + the image on the other. Fixed (not `auto`) so a photo's
-        // aspect ratio can never nudge the chrome sideways between pages.
+        // compact-wide: a chrome column on the window-control side (macOS
+        // left / Windows right, chosen by the <html data-controls> attribute)
+        // + the image on the other. About a quarter of the window, clamped
+        // (window-only, not `auto`) so a photo's aspect ratio can never nudge
+        // the chrome sideways between pages.
         'compact-wide:grid-rows-[auto_1fr]',
-        'controls-left:compact-wide:grid-cols-[11rem_1fr]',
-        'controls-right:compact-wide:grid-cols-[1fr_11rem]',
+        'controls-left:compact-wide:grid-cols-[clamp(11rem,24vw,22rem)_1fr]',
+        'controls-right:compact-wide:grid-cols-[1fr_clamp(11rem,24vw,22rem)]',
       )}
     >
       {/* Its own top row in the large/compact-tall shapes; in compact-wide it
