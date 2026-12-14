@@ -199,11 +199,12 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           gutter has to live on this wrapper rather than the panes themselves —
           padding and `rounded-lg` on the same box would clip the rounding at
           the padded (outer) edge, leaving each photo's own corners square.
-          `overflow-hidden` clips the prev/next panes riding just outside it. */}
+          The outer element keeps the padding and the pointer handlers (so the
+          padded area still takes a swipe); the inner one clips the prev/next
+          panes riding just outside it, at the padding edge. */}
       <div
-        ref={swipe.setContainer}
         class={cx(
-          'col-start-1 row-start-2 flex min-h-0 min-w-0 touch-none items-center justify-center overflow-hidden px-4 select-none compact-tall:px-2',
+          'col-start-1 row-start-2 flex min-h-0 min-w-0 touch-none items-center justify-center px-4 select-none compact-tall:px-2',
           'compact-wide:row-start-1 compact-wide:row-span-2 compact-wide:p-2',
           'controls-left:compact-wide:col-start-2',
           'controls-right:compact-wide:col-start-1',
@@ -213,40 +214,45 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
         onPointerUp={swipe.onPointerUp}
         onPointerCancel={swipe.onPointerUp}
       >
-        {/* A 3-wide track — prev/current/next side by side — shifted so the
+        <div
+          ref={swipe.setContainer}
+          class="h-full min-h-0 w-full min-w-0 overflow-hidden"
+        >
+          {/* A 3-wide track — prev/current/next side by side — shifted so the
             current pane sits centred by default (`-100%` of its own width,
             i.e. one pane, *minus* the gap that sits before it — `gap` only
             adds space *between* flex children, not before the first one),
             with the live drag offset added on top. Dragging is just moving
             this one element; each pane itself is static. */}
-        <div
-          class="flex h-full w-full flex-none"
-          style={{
-            gap: `${SWIPE_TRACK_GAP_PX}px`,
-            transform: `translateX(calc(-100% - ${SWIPE_TRACK_GAP_PX}px + ${swipe.offset()}px))`,
-            transition:
-              swipe.isDragging() || swipe.snapping()
-                ? 'none'
-                : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-          onTransitionEnd={swipe.onTransitionEnd}
-        >
-          <LightboxPhotoPane
-            item={props.prevItem}
-            eager={false}
-            load={loadNeighbors}
-          />
-          <LightboxPhotoPane
-            item={props.item}
-            eager={true}
-            load={loadNeighbors}
-            viewTransitionName={`photo-${props.item.slug}`}
-          />
-          <LightboxPhotoPane
-            item={props.nextItem}
-            eager={false}
-            load={loadNeighbors}
-          />
+          <div
+            class="flex h-full w-full flex-none"
+            style={{
+              gap: `${SWIPE_TRACK_GAP_PX}px`,
+              transform: `translateX(calc(-100% - ${SWIPE_TRACK_GAP_PX}px + ${swipe.offset()}px))`,
+              transition:
+                swipe.isDragging() || swipe.snapping()
+                  ? 'none'
+                  : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            onTransitionEnd={swipe.onTransitionEnd}
+          >
+            <LightboxPhotoPane
+              item={props.prevItem}
+              eager={false}
+              load={loadNeighbors}
+            />
+            <LightboxPhotoPane
+              item={props.item}
+              eager={true}
+              load={loadNeighbors}
+              viewTransitionName={`photo-${props.item.slug}`}
+            />
+            <LightboxPhotoPane
+              item={props.nextItem}
+              eager={false}
+              load={loadNeighbors}
+            />
+          </div>
         </div>
       </div>
 
