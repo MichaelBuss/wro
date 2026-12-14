@@ -135,6 +135,14 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
     }
     busy = true
     armBusyTimer()
+    // Right after a photo lands, transitions are still off for the snap. A
+    // glide started now would never fire `transitionend` and the tap would
+    // be lost, so navigate straight away with no slide.
+    if (snapping()) {
+      if (direction === 'next') options.onCommitNext()
+      else options.onCommitPrev()
+      return
+    }
     exitDirection = direction
     const stride = slideStride()
     const target = direction === 'prev' ? stride : -stride
