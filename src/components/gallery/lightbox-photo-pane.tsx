@@ -70,7 +70,9 @@ export function LightboxPhotoPane(props: LightboxPhotoPaneProps) {
     //      collapse to 0 — but an SVG is a replaced element sized from its
     //      width/height attributes exactly like the <img>, so the two
     //      layers stay pixel-identical across every viewport and aspect.
-    <div class="grid h-full w-full flex-none grid-cols-[1fr] grid-rows-[1fr] place-items-center">
+    // In compact-wide the photo sits against the chrome column (justify
+    // towards it), so the gap to the caption is the same for every photo.
+    <div class="grid h-full w-full flex-none grid-cols-[1fr] grid-rows-[1fr] place-items-center controls-left:compact-wide:justify-items-start controls-right:compact-wide:justify-items-end">
       <Show when={props.item}>
         {(item) => (
           <>
