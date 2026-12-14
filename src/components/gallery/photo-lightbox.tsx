@@ -1,5 +1,5 @@
 import { useNavigate, useRouter } from '@tanstack/solid-router'
-import { createSignal, onCleanup, onMount } from 'solid-js'
+import { For, createSignal, onCleanup, onMount } from 'solid-js'
 import type { GalleryItem } from '~/components/ui'
 import { cx } from '~/cva.config'
 import { getPhotoLinkTarget } from '~/lib/gallery'
@@ -108,6 +108,24 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
   // head start, or immediately if the visitor starts swiping before that
   // idle callback ever fires.
   const [loadNeighbors, setLoadNeighbors] = createSignal(false)
+
+  // The route hands over fresh item objects on every page turn. Reusing one
+  // object per slug lets `<For>` move each pane's DOM along with its photo
+  // (prev -> current -> next) instead of re-pointing a fixed pane's `<img>`
+  // at a new `src`, which Safari can repaint as a blank flash.
+  const itemBySlug = new Map<string, GalleryItem>()
+  const stable = (item: GalleryItem | undefined) => {
+    if (item === undefined) return undefined
+    const known = itemBySlug.get(item.slug)
+    if (known !== undefined) return known
+    itemBySlug.set(item.slug, item)
+    return item
+  }
+  const panes = () => [
+    stable(props.prevItem),
+    stable(props.item),
+    stable(props.nextItem),
+  ]
 
   const handlePointerDown = (event: PointerEvent) => {
     setLoadNeighbors(true)
@@ -244,22 +262,20 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
               }}
               onTransitionEnd={swipe.onTransitionEnd}
             >
-              <LightboxPhotoPane
-                item={props.prevItem}
-                eager={false}
-                load={loadNeighbors}
-              />
-              <LightboxPhotoPane
-                item={props.item}
-                eager={true}
-                load={loadNeighbors}
-                viewTransitionName={`photo-${props.item.slug}`}
-              />
-              <LightboxPhotoPane
-                item={props.nextItem}
-                eager={false}
-                load={loadNeighbors}
-              />
+              <For each={panes()}>
+                {(item, index) => (
+                  <LightboxPhotoPane
+                    item={item}
+                    eager={index() === 1}
+                    load={loadNeighbors}
+                    viewTransitionName={
+                      index() === 1 && item !== undefined
+                        ? `photo-${item.slug}`
+                        : undefined
+                    }
+                  />
+                )}
+              </For>
             </div>
           </div>
         </div>
