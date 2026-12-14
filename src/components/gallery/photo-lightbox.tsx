@@ -26,6 +26,10 @@ interface PhotoLightboxProps {
   nextItem: GalleryItem | undefined
   index: number
   total: number
+  // Wrap from the last photo to the first and back. Defaults to `true`. When
+  // `false`, the ends have no neighbour: the pager button hides and swipes
+  // there rubber-band instead of paging.
+  loop?: boolean
 }
 
 // Breathing room between slides while swiping, so the incoming neighbour
@@ -58,6 +62,18 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
   let dialogRef: HTMLDivElement | undefined
   const navigate = useNavigate()
   const router = useRouter()
+
+  // The route always supplies wrapped neighbours; `loop={false}` masks the
+  // ones that would wrap, using the photo's position in the album.
+  const loops = () => props.loop ?? true
+  const prevSlug = () =>
+    loops() || props.index > 1 ? props.prevSlug : undefined
+  const nextSlug = () =>
+    loops() || props.index < props.total ? props.nextSlug : undefined
+  const prevItem = () =>
+    loops() || props.index > 1 ? props.prevItem : undefined
+  const nextItem = () =>
+    loops() || props.index < props.total ? props.nextItem : undefined
 
   // Prefer returning the user to wherever they actually opened the lightbox
   // from (front page, year grid, ...) rather than a hardcoded destination.
@@ -92,13 +108,15 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
 
   const swipe = useSwipeNavigation({
     currentKey: () => props.item.slug,
-    canGoPrev: () => props.prevSlug !== undefined,
-    canGoNext: () => props.nextSlug !== undefined,
+    canGoPrev: () => prevSlug() !== undefined,
+    canGoNext: () => nextSlug() !== undefined,
     onCommitPrev: () => {
-      if (props.prevSlug !== undefined) navigateToSlug(props.prevSlug)
+      const slug = prevSlug()
+      if (slug !== undefined) navigateToSlug(slug)
     },
     onCommitNext: () => {
-      if (props.nextSlug !== undefined) navigateToSlug(props.nextSlug)
+      const slug = nextSlug()
+      if (slug !== undefined) navigateToSlug(slug)
     },
   })
 
@@ -122,9 +140,9 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
     return item
   }
   const panes = () => [
-    stable(props.prevItem),
+    stable(prevItem()),
     stable(props.item),
-    stable(props.nextItem),
+    stable(nextItem()),
   ]
 
   const handlePointerDown = (event: PointerEvent) => {
@@ -135,20 +153,21 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
   // Buttons and arrow keys funnel through the swipe's own commit so they
   // share its slide. Neighbours are fetched first (a drag does this on
   // pointer-down) so the pane we glide to shows its photo, not a placeholder;
-  // reduced-motion skips the glide and just navigates.
+  // reduced-motion skips the glide and just navigates. At an end of a
+  // non-looping album the swipe nudges instead (nothing to navigate to).
   const pagePrev = () => {
-    if (props.prevSlug === undefined) return
     if (prefersReducedMotion()) {
-      navigateToSlug(props.prevSlug)
+      const slug = prevSlug()
+      if (slug !== undefined) navigateToSlug(slug)
       return
     }
     setLoadNeighbors(true)
     swipe.commitPrev()
   }
   const pageNext = () => {
-    if (props.nextSlug === undefined) return
     if (prefersReducedMotion()) {
-      navigateToSlug(props.nextSlug)
+      const slug = nextSlug()
+      if (slug !== undefined) navigateToSlug(slug)
       return
     }
     setLoadNeighbors(true)
@@ -320,8 +339,8 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           <div class="compact-wide:row-start-4">
             <LightboxPagination
               album={props.album}
-              prevSlug={props.prevSlug}
-              nextSlug={props.nextSlug}
+              prevSlug={prevSlug()}
+              nextSlug={nextSlug()}
               index={props.index}
               total={props.total}
               onPrev={pagePrev}

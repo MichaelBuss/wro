@@ -1,8 +1,11 @@
-import { createEffect, createSignal, on } from 'solid-js'
+import { createEffect, createSignal, on, onCleanup } from 'solid-js'
 
 const COMMIT_DISTANCE_RATIO = 0.22
 const COMMIT_VELOCITY_PX_MS = 0.5
 const EDGE_RESISTANCE = 0.35
+/** How far the track nudges when a key or tap has nowhere to go. */
+const EDGE_NUDGE_PX = 24
+const EDGE_NUDGE_MS = 120
 /** Most taps that may wait behind a page turn that is still in flight. */
 const MAX_QUEUED_STEPS = 8
 /** Give up waiting for a navigation that never changes the photo. */
@@ -220,13 +223,28 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
     setOffset(0)
   }
 
+  // A short push toward the side that has nowhere to go, then a spring back
+  // to centre, so a key press at the end of the album still gives feedback
+  // (a dragged swipe gets its rubber band from `EDGE_RESISTANCE`). Skipped
+  // while anything else is moving the track.
+  let nudgeTimer: ReturnType<typeof setTimeout> | undefined
+  const nudge = (direction: 'prev' | 'next') => {
+    if (busy || pointerId !== undefined || snapping()) return
+    clearTimeout(nudgeTimer)
+    setOffset(direction === 'prev' ? EDGE_NUDGE_PX : -EDGE_NUDGE_PX)
+    nudgeTimer = setTimeout(() => setOffset(0), EDGE_NUDGE_MS)
+  }
+  onCleanup(() => clearTimeout(nudgeTimer))
+
   // The keyboard/button entry points into the same commit path a released
-  // swipe takes — no-ops at the ends of the album (nothing to land on).
+  // swipe takes. At the ends of the album (nothing to land on) they nudge.
   const commitPrev = () => {
     if (options.canGoPrev()) startExit('prev')
+    else nudge('prev')
   }
   const commitNext = () => {
     if (options.canGoNext()) startExit('next')
+    else nudge('next')
   }
 
   // Fires for the committed glide (→ navigate) as well as for a cancelled
