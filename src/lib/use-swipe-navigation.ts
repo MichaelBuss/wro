@@ -205,15 +205,20 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
   // Snap `offset` back to 0 the moment that swap lands (this key changing is
   // the signal it has) so the photo stays put — same pane content, same
   // screen position — instead of jumping. `defer` skips the initial run, and
-  // transitions are suppressed for the snap so it doesn't slide; re-enabled a
-  // frame later, by when `offset` is unchanged so nothing animates.
+  // transitions are suppressed for the snap so it doesn't slide; re-enabled two
+  // frames later, by when `offset` is unchanged so nothing animates.
   createEffect(
     on(
       options.currentKey,
       () => {
         setSnapping(true)
         setOffset(0)
-        requestAnimationFrame(() => setSnapping(false))
+        // Two frames, not one: a single `requestAnimationFrame` can run before
+        // the browser has applied the snapped (no-transition) style, in which
+        // case re-enabling transitions animates the snap as a slide back.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => setSnapping(false))
+        })
       },
       { defer: true },
     ),
