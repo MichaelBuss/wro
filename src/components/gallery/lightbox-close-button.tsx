@@ -19,6 +19,7 @@ interface LightboxCloseButtonProps {
   onClick: () => void
   variant?: 'floating' | 'compact'
   class?: string
+  ref?: (el: HTMLButtonElement) => void
 }
 
 /**
@@ -29,6 +30,7 @@ interface LightboxCloseButtonProps {
 export function LightboxCloseButton(props: LightboxCloseButtonProps) {
   return (
     <button
+      ref={props.ref}
       type="button"
       onClick={() => props.onClick()}
       aria-label="Luk"

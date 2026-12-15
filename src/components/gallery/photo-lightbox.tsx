@@ -4,6 +4,8 @@ import type { GalleryItem } from '~/components/ui'
 import { cx } from '~/cva.config'
 import { getPhotoLinkTarget } from '~/lib/gallery'
 import type { LightboxAlbum } from '~/lib/gallery'
+import { COMPACT_WIDE_QUERY } from '~/lib/media-queries'
+import { useLayoutFlip } from '~/lib/use-layout-flip'
 import { useSwipeNavigation } from '~/lib/use-swipe-navigation'
 import { prefersReducedMotion } from '~/lib/view-transitions'
 import { LightboxCaption } from './lightbox-caption'
@@ -60,6 +62,9 @@ function onIdle(callback: () => void): () => void {
  */
 export function PhotoLightbox(props: PhotoLightboxProps) {
   let dialogRef: HTMLDivElement | undefined
+  let closeRef: HTMLButtonElement | undefined
+  let stageRef: HTMLDivElement | undefined
+  let chromeRef: HTMLDivElement | undefined
   const navigate = useNavigate()
   const router = useRouter()
 
@@ -174,6 +179,19 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
     swipe.commitNext()
   }
 
+  // Glide the close button, photo stage and chrome column to their new places
+  // when the window crosses into or out of compact-wide (e.g. a phone being
+  // rotated). The layout itself stays pure CSS.
+  useLayoutFlip({
+    root: () => dialogRef,
+    query: COMPACT_WIDE_QUERY,
+    targets: () => [
+      { el: closeRef, mode: 'move' },
+      { el: stageRef, mode: 'resize' },
+      { el: chromeRef, mode: 'fade' },
+    ],
+  })
+
   onMount(() => {
     dialogRef?.focus()
     document.body.classList.add('overflow-hidden')
@@ -229,6 +247,9 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           side). Single instance throughout — only its grid placement and
           alignment change per mode. */}
         <LightboxCloseButton
+          ref={(el) => {
+            closeRef = el
+          }}
           onClick={close}
           variant="floating"
           class={cx(
@@ -248,6 +269,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           padded area still takes a swipe); the inner one clips the prev/next
           panes riding just outside it, at the padding edge. */}
         <div
+          ref={stageRef}
           class={cx(
             'col-start-1 row-start-2 flex min-h-0 min-w-0 touch-none items-center justify-center px-4 select-none compact-tall:px-2',
             'compact-wide:row-start-1 compact-wide:row-span-2 compact-wide:p-2',
@@ -309,6 +331,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           moves across prev/next; a longer caption grows upward into the 1fr
           spacer above it. */}
         <div
+          ref={chromeRef}
           class={cx(
             'lightbox-caption row-start-3 col-start-1 grid justify-items-center gap-2 px-6 py-6 text-center text-white/90',
             'compact-tall:gap-1 compact-tall:px-4 compact-tall:py-3',
