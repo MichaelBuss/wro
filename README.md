@@ -61,11 +61,12 @@ The app runs at <http://localhost:3000>.
 | `BETTER_AUTH_URL` | No | Public origin the app runs on (default: `http://localhost:3000`) |
 | `PASSKEY_RP_ID` | No | WebAuthn relying-party id — host only, no protocol or port (default: `localhost`) |
 | `ORGANIZER_EMAIL_ALLOWLIST` | No | Comma-separated emails auto-granted the organizer role on first signup |
+| `ORGANIZER_SETUP_SECRET` | For organizer signup | At least 16 characters. An allowlisted email can only sign up with it |
 
 ## Bootstrapping an Organizer
 
 The first organizer account is bootstrapped via `ORGANIZER_EMAIL_ALLOWLIST`. When an
-account signs up with an allowlisted email, it is automatically granted the organizer role.
+account signs up with an allowlisted email and the setup secret, it is granted the organizer role.
 
 **Before you sign up**, add your email to `.env`:
 
@@ -73,7 +74,7 @@ account signs up with an allowlisted email, it is automatically granted the orga
 ORGANIZER_EMAIL_ALLOWLIST=you@example.com
 ```
 
-Then sign up at `/signup` using that email. If you already have an account and need to
+Also set `ORGANIZER_SETUP_SECRET`. Then open `/login?setup=<the secret>` and sign up with that email. If you already have an account and need to
 grant it the organizer role retroactively, update the database directly:
 
 ```sql

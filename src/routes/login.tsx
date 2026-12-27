@@ -1,5 +1,6 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/solid-router'
 import { Show, createSignal } from 'solid-js'
+import { z } from 'zod'
 import { PageShell } from '~/components/layout'
 import { Button, Heading, Lead } from '~/components/ui'
 import { authClient } from '~/lib/auth-client'
@@ -7,7 +8,13 @@ import { getSession } from '~/lib/auth-functions'
 import { decideLoginAccess } from '~/lib/login-access'
 import { usePasskeyAutofill } from '~/lib/use-passkey-autofill'
 
+const searchSchema = z.object({
+  /** ORGANIZER_SETUP_SECRET, needed once to create an organizer Account. */
+  setup: z.string().optional(),
+})
+
 export const Route = createFileRoute('/login')({
+  validateSearch: searchSchema,
   beforeLoad: async () => {
     const session = await getSession()
     const access = decideLoginAccess(session)
@@ -20,6 +27,7 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   const navigate = useNavigate()
+  const search = Route.useSearch()
   const [name, setName] = createSignal('')
   const [email, setEmail] = createSignal('')
   const [error, setError] = createSignal<string | null>(null)
@@ -30,33 +38,28 @@ function LoginPage() {
     setError(null)
     setBusy(true)
 
-    await authClient.passkey.addPasskey({
+    // The client does not call `fetchOptions.onError` when the server rejects
+    // the signup or the passkey prompt is cancelled, so read the result.
+    const registration = await authClient.passkey.addPasskey({
       name: name(),
-      context: JSON.stringify({ type: 'signup', email: email(), name: name() }),
-      fetchOptions: {
-        onError: (context) => {
-          setBusy(false)
-          setError(context.error.message)
-        },
-        onSuccess: () => {
-          // Account + passkey are created but no session exists yet — sign in
-          // immediately. The just-created passkey is cached by the browser and
-          // auto-selected without a second visible prompt on most platforms.
-          void authClient.signIn.passkey({
-            fetchOptions: {
-              onError: (context) => {
-                setBusy(false)
-                setError(context.error.message)
-              },
-              onSuccess: async () => {
-                setBusy(false)
-                await navigate({ to: '/dashboard' })
-              },
-            },
-          })
-        },
-      },
+      context: JSON.stringify({
+        type: 'signup',
+        email: email(),
+        name: name(),
+        setupSecret: search().setup,
+      }),
     })
+
+    if (registration.error) {
+      setBusy(false)
+      setError(registration.error.message ?? 'Kontoen kunne ikke oprettes.')
+      return
+    }
+
+    // Account + passkey are created but no session exists yet — sign in
+    // immediately. The just-created passkey is cached by the browser and
+    // auto-selected without a second visible prompt on most platforms.
+    await signIn()
   }
 
   async function signIn() {
