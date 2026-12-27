@@ -18,6 +18,11 @@ export const env = createEnv({
      * See docs/architecture/authentication.md (Organizer Role section).
      */
     ORGANIZER_EMAIL_ALLOWLIST: z.string().optional(),
+    /**
+     * Required to sign up with an allowlisted email, via
+     * /login?setup=<value>. Unset means no one can claim the organizer role.
+     */
+    ORGANIZER_SETUP_SECRET: z.string().min(16).optional(),
   },
 
   /**
@@ -44,6 +49,7 @@ export const env = createEnv({
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     PASSKEY_RP_ID: process.env.PASSKEY_RP_ID,
     ORGANIZER_EMAIL_ALLOWLIST: process.env.ORGANIZER_EMAIL_ALLOWLIST,
+    ORGANIZER_SETUP_SECRET: process.env.ORGANIZER_SETUP_SECRET,
   },
 
   /**

@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm'
+import { and, eq, gt, isNull, sql } from 'drizzle-orm'
 import type { Database } from './client'
 import {
   passkey,
@@ -26,6 +26,8 @@ import { loadTeamRoster } from './teams'
  */
 
 export interface NewAccount {
+  /** Defaults to a random UUID. */
+  id?: string
   email: string
   name: string
   role?: UserRole
@@ -36,8 +38,8 @@ export async function createAccount(db: Database, input: NewAccount) {
   const rows = await db
     .insert(user)
     .values({
-      id: crypto.randomUUID(),
-      email: input.email,
+      id: input.id ?? crypto.randomUUID(),
+      email: input.email.toLowerCase(),
       name: input.name,
       emailVerified: false,
       role: input.role ?? 'coach',
@@ -60,7 +62,7 @@ export async function getAccountByEmail(
   const rows = await db
     .select()
     .from(user)
-    .where(eq(user.email, email))
+    .where(eq(sql`lower(${user.email})`, email.toLowerCase()))
     .limit(1)
   return rows.length > 0 && rows[0] ? rows[0] : null
 }
@@ -233,26 +235,47 @@ export async function getRecoveryLinkByToken(
 }
 
 /**
- * Validate and atomically consume a recovery link.
- * Returns the targetUserId on success; throws a descriptive error otherwise.
- * Marks the link as used so it cannot be reused.
+ * Validate a recovery link without using it up.
+ * Returns the link on success; throws a descriptive error otherwise.
  */
-export async function consumeRecoveryLink(
+export async function checkRecoveryLink(
   db: Database,
   token: string,
-): Promise<string> {
+): Promise<RecoveryLinkRow> {
   const link = await getRecoveryLinkByToken(db, token)
   if (!link) throw new Error('Recovery link not found')
   if (link.usedAt) throw new Error('Recovery link already used')
   if (link.expiresAt.getTime() <= Date.now())
     throw new Error('Recovery link expired')
+  return link
+}
 
-  await db
+/**
+ * Validate and atomically consume a recovery link.
+ * Returns the targetUserId on success; throws a descriptive error otherwise.
+ * The single conditional UPDATE means only one caller can ever win.
+ */
+export async function consumeRecoveryLink(
+  db: Database,
+  token: string,
+): Promise<string> {
+  const now = new Date()
+  const rows = await db
     .update(recoveryLink)
-    .set({ usedAt: new Date() })
-    .where(eq(recoveryLink.id, link.id))
+    .set({ usedAt: now })
+    .where(
+      and(
+        eq(recoveryLink.token, token),
+        isNull(recoveryLink.usedAt),
+        gt(recoveryLink.expiresAt, now),
+      ),
+    )
+    .returning()
+  if (rows[0]) return rows[0].targetUserId
 
-  return link.targetUserId
+  // Nothing was updated: report why.
+  await checkRecoveryLink(db, token)
+  throw new Error('Recovery link already used')
 }
 
 // ---------------------------------------------------------------------------

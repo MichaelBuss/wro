@@ -64,19 +64,21 @@ function RecoverPage() {
     setError(null)
     setBusy(true)
 
-    await authClient.passkey.addPasskey({
+    // The client does not call `fetchOptions.onError` for every failure, so
+    // read the result.
+    const registration = await authClient.passkey.addPasskey({
       context: JSON.stringify({ type: 'recovery', token: ctx.token }),
-      fetchOptions: {
-        onError: (c) => {
-          setBusy(false)
-          setError(c.error.message)
-        },
-        onSuccess: async () => {
-          setBusy(false)
-          await navigate({ to: '/dashboard' })
-        },
-      },
     })
+    setBusy(false)
+
+    if (registration.error) {
+      setError(
+        registration.error.message ?? 'Adgangsnøglen blev ikke tilføjet.',
+      )
+      return
+    }
+
+    await navigate({ to: '/dashboard' })
   }
 
   return (

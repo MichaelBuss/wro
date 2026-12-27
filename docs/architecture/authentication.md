@@ -103,8 +103,12 @@ trade-off of a little manual effort for zero email infrastructure.
   **organizer role** that unlocks the admin view.
 - The chicken-and-egg of "who grants the first organizer" is solved with an
   **env email allowlist**: when an Account signs up with an allowlisted email, it
-  is auto-granted the organizer role. No seeded fake accounts, no separate
-  password system.
+  **and** the visitor opened `/login?setup=<ORGANIZER_SETUP_SECRET>`, it is
+  granted the organizer role. Without the secret the signup is refused, because
+  emails are never verified. No seeded fake accounts, no separate password
+  system.
+- **Signup never attaches a passkey to an existing Account.** A known email is
+  refused; adding a passkey needs a session or a recovery link.
 - This is entirely separate from the **Sveltia CMS** at `/cms`, which keeps its
   own GitHub-based auth for content editing.
 

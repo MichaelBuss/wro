@@ -136,18 +136,17 @@ function Dashboard() {
   async function handleAddPasskey() {
     setPasskeyError(null)
     setPasskeyBusy(true)
-    await authClient.passkey.addPasskey({
-      fetchOptions: {
-        onError: (ctx) => {
-          setPasskeyBusy(false)
-          setPasskeyError(ctx.error.message)
-        },
-        onSuccess: async () => {
-          setPasskeyBusy(false)
-          await router.invalidate()
-        },
-      },
-    })
+    // The client does not call `fetchOptions.onError` when the prompt is
+    // cancelled, so read the result.
+    const result = await authClient.passkey.addPasskey()
+    setPasskeyBusy(false)
+    if (result.error) {
+      setPasskeyError(
+        result.error.message ?? 'Adgangsnøglen blev ikke tilføjet.',
+      )
+      return
+    }
+    await router.invalidate()
   }
 
   async function handleRemovePasskey(passkeyId: string) {
