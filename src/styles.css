@@ -18,9 +18,14 @@
  * with a fixed chrome column stealing width, so they fall to the roomier
  * stacked "tall" layout. */
 @custom-variant compact-wide
-  (@media ((max-width: 500px) or (max-height: 500px)) and (min-aspect-ratio: 3/2));
+  (@media ((max-width: 500px) or (max-height: 500px)) and (min-aspect-ratio: 3/2) and (not (max-height: 300px)) and (not ((max-height: 420px) and (max-aspect-ratio: 3/2))));
 @custom-variant compact-tall
-  (@media ((max-width: 500px) or (max-height: 500px)) and (max-aspect-ratio: 3/2));
+  (@media ((max-width: 500px) or (max-height: 500px)) and (max-aspect-ratio: 3/2) and (not (max-height: 420px)));
+/* Too short to give the chrome any room: the photo takes the whole window and
+ * the controls lie on top of it. The stacked shape spends height on the chrome,
+ * so it gives up sooner. Excluded from both `compact-*` shapes. */
+@custom-variant tiny
+  (@media (max-height: 300px) or ((max-height: 420px) and (max-aspect-ratio: 3/2)));
 
 /* Which side the host OS puts its window controls on — mirrored for the
  * lightbox's own chrome so it feels native (macOS left, Windows/Linux

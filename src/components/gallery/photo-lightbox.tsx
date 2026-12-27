@@ -8,6 +8,7 @@ import { useSwipeNavigation } from '~/lib/use-swipe-navigation'
 import { prefersReducedMotion } from '~/lib/view-transitions'
 import { LightboxCaption } from './lightbox-caption'
 import { LightboxCloseButton } from './lightbox-close-button'
+import { LightboxInfoButton } from './lightbox-info-button'
 import { LightboxPagination } from './lightbox-pagination'
 import { LightboxPhotoPane } from './lightbox-photo-pane'
 
@@ -37,6 +38,11 @@ interface PhotoLightboxProps {
 // the track's `translateX` math below alongside its own `gap`.
 const SWIPE_TRACK_GAP_PX = 16
 
+// `tiny` controls lie on the photo, so with a mouse they only show on hover or
+// keyboard focus. Touch screens can't hover, so there they stay visible.
+const TINY_OVERLAY_CONTROL =
+  'tiny:transition-opacity tiny:[@media(hover:hover)]:opacity-0 tiny:group-hover/lightbox:opacity-100 tiny:focus-visible:opacity-100 tiny:focus-within:opacity-100 motion-reduce:transition-none'
+
 // Safari doesn't have requestIdleCallback — a short timeout is a fine
 // stand-in, since this is just "don't compete with the current photo's own
 // fetch," not a hard scheduling requirement.
@@ -61,6 +67,8 @@ function onIdle(callback: () => void): () => void {
 export function PhotoLightbox(props: PhotoLightboxProps) {
   let dialogRef: HTMLDivElement | undefined
   const navigate = useNavigate()
+  // Only has a visible effect in the `tiny` layout.
+  const [showInfo, setShowInfo] = createSignal(false)
   const router = useRouter()
 
   // The route always supplies wrapped neighbours; `loop={false}` masks the
@@ -201,25 +209,28 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
       aria-label={props.item.caption ?? props.item.alt}
       tabIndex={-1}
       class={cx(
-        'fixed inset-0 z-50 bg-black/95 pt-safe pr-safe pb-safe pl-safe outline-none',
+        'group/lightbox fixed inset-0 z-50 bg-black/95 pt-safe pr-safe pb-safe pl-safe outline-none',
         // Fully opaque on the space-tight phone layouts (the page bleeding
         // through the chrome gutter looked messy there); the roomier large
         // layout keeps its slightly-translucent scrim.
-        'compact-wide:bg-black compact-tall:bg-black',
+        'compact-wide:bg-black compact-tall:bg-black tiny:bg-black',
       )}
     >
       <div
         class={cx(
           'grid h-full w-full grid-rows-[auto_1fr_auto]',
+          // tiny: one cell, with everything stacked on the photo.
+          'tiny:grid-cols-[minmax(0,1fr)] tiny:grid-rows-[minmax(0,1fr)]',
           // compact-wide: the content (photo + column) is never wider than 2.6x
           // the window height and is centred; the scrim above stays full width.
-          'compact-wide:mx-auto compact-wide:max-w-[calc(100dvh*2.6)]',
+          // The 42rem floor keeps very short windows from squeezing the photo.
+          'compact-wide:mx-auto compact-wide:max-w-[max(42rem,calc(100dvh*2.6))]',
           // compact-wide: a chrome column on the window-control side (macOS
           // left / Windows right, chosen by the <html data-controls> attribute)
           // + the image on the other. About a quarter of the window, clamped
           // (window-only, not `auto`) so a photo's aspect ratio can never nudge
           // the chrome sideways between pages.
-          'compact-wide:grid-rows-[auto_1fr]',
+          'compact-wide:grid-rows-[auto_minmax(0,1fr)]',
           'controls-left:compact-wide:grid-cols-[clamp(11rem,24vw,22rem)_1fr]',
           'controls-right:compact-wide:grid-cols-[1fr_clamp(11rem,24vw,22rem)]',
         )}
@@ -232,9 +243,21 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           onClick={close}
           variant="floating"
           class={cx(
-            'row-start-1 col-start-1 z-20 m-4 compact-tall:m-2 compact-wide:self-start',
+            'tiny:m-1.5 tiny:self-start',
+            TINY_OVERLAY_CONTROL,
+            'row-start-1 col-start-1 z-20 m-4 compact-tall:m-2 compact-wide:m-[min(1rem,3dvh)] compact-wide:self-start',
             'controls-left:justify-self-start controls-right:justify-self-end',
             'controls-right:compact-wide:col-start-2',
+          )}
+        />
+
+        <LightboxInfoButton
+          expanded={showInfo()}
+          onClick={() => setShowInfo((shown) => !shown)}
+          class={cx(
+            'z-20 m-1.5 hidden self-start tiny:col-start-1 tiny:row-start-1 tiny:block',
+            'controls-left:justify-self-end controls-right:justify-self-start',
+            TINY_OVERLAY_CONTROL,
           )}
         />
 
@@ -250,6 +273,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
         <div
           class={cx(
             'col-start-1 row-start-2 flex min-h-0 min-w-0 touch-none items-center justify-center px-4 select-none compact-tall:px-2',
+            'tiny:row-start-1 tiny:p-1',
             'compact-wide:row-start-1 compact-wide:row-span-2 compact-wide:p-2',
             'controls-left:compact-wide:col-start-2',
             'controls-right:compact-wide:col-start-1',
@@ -312,19 +336,27 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           class={cx(
             'lightbox-caption row-start-3 col-start-1 grid justify-items-center gap-2 px-6 py-6 text-center text-white/90',
             'compact-tall:gap-1 compact-tall:px-4 compact-tall:py-3',
-            'compact-wide:row-start-2 compact-wide:h-full compact-wide:grid-rows-[1fr_auto_1fr_auto] compact-wide:gap-0 compact-wide:px-5 compact-wide:py-6',
+            'compact-wide:row-start-2 compact-wide:h-full compact-wide:min-h-0 compact-wide:grid-rows-[1fr_minmax(0,auto)_1fr_auto] compact-wide:gap-0 compact-wide:px-5 compact-wide:py-[min(1.5rem,3dvh)]',
             'controls-left:compact-wide:col-start-1 controls-left:compact-wide:justify-items-start controls-left:compact-wide:text-left',
             'controls-right:compact-wide:col-start-2 controls-right:compact-wide:justify-items-end controls-right:compact-wide:text-right',
+            // tiny: a layer over the photo holding the pager, and the caption
+            // once asked for. It lets swipes through while the caption is off.
+            'tiny:z-10 tiny:row-start-1 tiny:h-full tiny:min-h-0 tiny:grid-rows-[minmax(0,1fr)_auto] tiny:gap-1 tiny:px-2 tiny:py-1.5',
+            showInfo() ? 'tiny:bg-black/85' : 'tiny:pointer-events-none',
           )}
         >
           {/* Caption/location floats in the middle band between the close button
             (top of the column) and the pager (pinned to the bottom); the two
-            1fr spacers keep it centred regardless of caption length. */}
+            1fr spacers keep it centred regardless of caption length. When the
+            window is too short for it, it scrolls and the pager stays put. */}
           <div
             class={cx(
-              'grid justify-items-center gap-1 compact-wide:row-start-2',
+              'grid justify-items-center gap-1 compact-wide:row-start-2 compact-wide:min-h-0 compact-wide:overflow-y-auto compact-wide:[scrollbar-width:thin] compact-wide:[scrollbar-color:rgb(255_255_255/0.3)_transparent]',
               'controls-left:compact-wide:justify-items-start',
               'controls-right:compact-wide:justify-items-end',
+              // Side padding keeps the text clear of the corner buttons.
+              'tiny:row-start-1 tiny:min-h-0 tiny:w-full tiny:overflow-y-auto tiny:px-12 tiny:[align-content:safe_center]',
+              !showInfo() && 'tiny:hidden',
             )}
           >
             <LightboxCaption
@@ -336,7 +368,12 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
             />
           </div>
 
-          <div class="compact-wide:row-start-4">
+          <div
+            class={cx(
+              'compact-wide:row-start-4 tiny:pointer-events-auto tiny:row-start-2 tiny:rounded-full tiny:bg-black/60 tiny:px-1',
+              TINY_OVERLAY_CONTROL,
+            )}
+          >
             <LightboxPagination
               album={props.album}
               prevSlug={prevSlug()}

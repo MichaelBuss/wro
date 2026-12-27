@@ -1,7 +1,7 @@
 import { X } from 'lucide-solid'
 import { cva } from '~/cva.config'
 
-const closeButtonVariants = cva({
+export const lightboxButtonVariants = cva({
   base: 'rounded-full transition-colors',
   variants: {
     variant: {
@@ -32,7 +32,7 @@ export function LightboxCloseButton(props: LightboxCloseButtonProps) {
       type="button"
       onClick={() => props.onClick()}
       aria-label="Luk"
-      class={closeButtonVariants({
+      class={lightboxButtonVariants({
         variant: props.variant,
         class: props.class,
       })}
