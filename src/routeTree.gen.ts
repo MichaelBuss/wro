@@ -9,68 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as RecoverRouteImport } from './routes/recover'
-import { Route as OrganizerRouteImport } from './routes/organizer'
-import { Route as OrderATrackRouteImport } from './routes/order-a-track'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as GalleryRouteImport } from './routes/gallery'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as OrderATrackRouteImport } from './routes/order-a-track'
+import { Route as OrganizerRouteImport } from './routes/organizer'
+import { Route as RecoverRouteImport } from './routes/recover'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
-import { Route as OrganizerRegistrationsRouteImport } from './routes/organizer_.registrations'
-import { Route as OrganizerRecoveryRouteImport } from './routes/organizer_.recovery'
-import { Route as OrganizerEventsRouteImport } from './routes/organizer_.events'
-import { Route as InfoTipsRouteImport } from './routes/info.tips'
-import { Route as InfoRulesRouteImport } from './routes/info.rules'
-import { Route as InfoResourcesRouteImport } from './routes/info.resources'
-import { Route as InfoPrizesRouteImport } from './routes/info.prizes'
-import { Route as InfoMaterialsRouteImport } from './routes/info.materials'
-import { Route as InfoDateRouteImport } from './routes/info.date'
-import { Route as InfoCostRouteImport } from './routes/info.cost'
-import { Route as GalleryFavoritesRouteImport } from './routes/gallery_.favorites'
-import { Route as GalleryYearRouteImport } from './routes/gallery_.$year'
-import { Route as DashboardTeamIdRouteImport } from './routes/dashboard_.$teamId'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
-import { Route as GalleryFavoritesSlugRouteImport } from './routes/gallery_.favorites_.$slug'
-import { Route as GalleryYearSlugRouteImport } from './routes/gallery_.$year_.$slug'
+import { Route as DashboardTeamIdRouteImport } from './routes/dashboard_.$teamId'
+import { Route as GalleryYearRouteImport } from './routes/gallery_.$year'
+import { Route as GalleryFavoritesRouteImport } from './routes/gallery_.favorites'
+import { Route as InfoCostRouteImport } from './routes/info.cost'
+import { Route as InfoDateRouteImport } from './routes/info.date'
+import { Route as InfoMaterialsRouteImport } from './routes/info.materials'
+import { Route as InfoPrizesRouteImport } from './routes/info.prizes'
+import { Route as InfoResourcesRouteImport } from './routes/info.resources'
+import { Route as InfoRulesRouteImport } from './routes/info.rules'
+import { Route as InfoTipsRouteImport } from './routes/info.tips'
+import { Route as OrganizerEventsRouteImport } from './routes/organizer_.events'
+import { Route as OrganizerRecoveryRouteImport } from './routes/organizer_.recovery'
+import { Route as OrganizerRegistrationsRouteImport } from './routes/organizer_.registrations'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
+import { Route as GalleryYearSlugRouteImport } from './routes/gallery_.$year_.$slug'
+import { Route as GalleryFavoritesSlugRouteImport } from './routes/gallery_.favorites_.$slug'
 import { Route as GalleryYearEventEventRouteImport } from './routes/gallery_.$year_.event.$event'
 
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RecoverRoute = RecoverRouteImport.update({
-  id: '/recover',
-  path: '/recover',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrganizerRoute = OrganizerRouteImport.update({
-  id: '/organizer',
-  path: '/organizer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrderATrackRoute = OrderATrackRouteImport.update({
-  id: '/order-a-track',
-  path: '/order-a-track',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GalleryRoute = GalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -78,9 +48,39 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderATrackRoute = OrderATrackRouteImport.update({
+  id: '/order-a-track',
+  path: '/order-a-track',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizerRoute = OrganizerRouteImport.update({
+  id: '/organizer',
+  path: '/organizer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecoverRoute = RecoverRouteImport.update({
+  id: '/recover',
+  path: '/recover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -88,64 +88,9 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrganizerRegistrationsRoute = OrganizerRegistrationsRouteImport.update({
-  id: '/organizer_/registrations',
-  path: '/organizer/registrations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrganizerRecoveryRoute = OrganizerRecoveryRouteImport.update({
-  id: '/organizer_/recovery',
-  path: '/organizer/recovery',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrganizerEventsRoute = OrganizerEventsRouteImport.update({
-  id: '/organizer_/events',
-  path: '/organizer/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InfoTipsRoute = InfoTipsRouteImport.update({
-  id: '/info/tips',
-  path: '/info/tips',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InfoRulesRoute = InfoRulesRouteImport.update({
-  id: '/info/rules',
-  path: '/info/rules',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InfoResourcesRoute = InfoResourcesRouteImport.update({
-  id: '/info/resources',
-  path: '/info/resources',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InfoPrizesRoute = InfoPrizesRouteImport.update({
-  id: '/info/prizes',
-  path: '/info/prizes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InfoMaterialsRoute = InfoMaterialsRouteImport.update({
-  id: '/info/materials',
-  path: '/info/materials',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InfoDateRoute = InfoDateRouteImport.update({
-  id: '/info/date',
-  path: '/info/date',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InfoCostRoute = InfoCostRouteImport.update({
-  id: '/info/cost',
-  path: '/info/cost',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GalleryFavoritesRoute = GalleryFavoritesRouteImport.update({
-  id: '/gallery_/favorites',
-  path: '/gallery/favorites',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GalleryYearRoute = GalleryYearRouteImport.update({
-  id: '/gallery_/$year',
-  path: '/gallery/$year',
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardTeamIdRoute = DashboardTeamIdRouteImport.update({
@@ -153,14 +98,69 @@ const DashboardTeamIdRoute = DashboardTeamIdRouteImport.update({
   path: '/dashboard/$teamId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
+const GalleryYearRoute = GalleryYearRouteImport.update({
+  id: '/gallery_/$year',
+  path: '/gallery/$year',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GalleryFavoritesSlugRoute = GalleryFavoritesSlugRouteImport.update({
-  id: '/gallery_/favorites_/$slug',
-  path: '/gallery/favorites/$slug',
+const GalleryFavoritesRoute = GalleryFavoritesRouteImport.update({
+  id: '/gallery_/favorites',
+  path: '/gallery/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoCostRoute = InfoCostRouteImport.update({
+  id: '/info/cost',
+  path: '/info/cost',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoDateRoute = InfoDateRouteImport.update({
+  id: '/info/date',
+  path: '/info/date',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoMaterialsRoute = InfoMaterialsRouteImport.update({
+  id: '/info/materials',
+  path: '/info/materials',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoPrizesRoute = InfoPrizesRouteImport.update({
+  id: '/info/prizes',
+  path: '/info/prizes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoResourcesRoute = InfoResourcesRouteImport.update({
+  id: '/info/resources',
+  path: '/info/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoRulesRoute = InfoRulesRouteImport.update({
+  id: '/info/rules',
+  path: '/info/rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoTipsRoute = InfoTipsRouteImport.update({
+  id: '/info/tips',
+  path: '/info/tips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizerEventsRoute = OrganizerEventsRouteImport.update({
+  id: '/organizer_/events',
+  path: '/organizer/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizerRecoveryRoute = OrganizerRecoveryRouteImport.update({
+  id: '/organizer_/recovery',
+  path: '/organizer/recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizerRegistrationsRoute = OrganizerRegistrationsRouteImport.update({
+  id: '/organizer_/registrations',
+  path: '/organizer/registrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalleryYearSlugRoute = GalleryYearSlugRouteImport.update({
@@ -168,9 +168,9 @@ const GalleryYearSlugRoute = GalleryYearSlugRouteImport.update({
   path: '/gallery/$year/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+const GalleryFavoritesSlugRoute = GalleryFavoritesSlugRouteImport.update({
+  id: '/gallery_/favorites_/$slug',
+  path: '/gallery/favorites/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalleryYearEventEventRoute = GalleryYearEventEventRouteImport.update({
@@ -396,53 +396,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/solid-router' {
   interface FileRoutesByPath {
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/recover': {
-      id: '/recover'
-      path: '/recover'
-      fullPath: '/recover'
-      preLoaderRoute: typeof RecoverRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/organizer': {
-      id: '/organizer'
-      path: '/organizer'
-      fullPath: '/organizer'
-      preLoaderRoute: typeof OrganizerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/order-a-track': {
-      id: '/order-a-track'
-      path: '/order-a-track'
-      fullPath: '/order-a-track'
-      preLoaderRoute: typeof OrderATrackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gallery': {
-      id: '/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof GalleryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -452,11 +410,53 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-a-track': {
+      id: '/order-a-track'
+      path: '/order-a-track'
+      fullPath: '/order-a-track'
+      preLoaderRoute: typeof OrderATrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizer': {
+      id: '/organizer'
+      path: '/organizer'
+      fullPath: '/organizer'
+      preLoaderRoute: typeof OrganizerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recover': {
+      id: '/recover'
+      path: '/recover'
+      fullPath: '/recover'
+      preLoaderRoute: typeof RecoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -466,88 +466,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/organizer_/registrations': {
-      id: '/organizer_/registrations'
-      path: '/organizer/registrations'
-      fullPath: '/organizer/registrations'
-      preLoaderRoute: typeof OrganizerRegistrationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/organizer_/recovery': {
-      id: '/organizer_/recovery'
-      path: '/organizer/recovery'
-      fullPath: '/organizer/recovery'
-      preLoaderRoute: typeof OrganizerRecoveryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/organizer_/events': {
-      id: '/organizer_/events'
-      path: '/organizer/events'
-      fullPath: '/organizer/events'
-      preLoaderRoute: typeof OrganizerEventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/info/tips': {
-      id: '/info/tips'
-      path: '/info/tips'
-      fullPath: '/info/tips'
-      preLoaderRoute: typeof InfoTipsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/info/rules': {
-      id: '/info/rules'
-      path: '/info/rules'
-      fullPath: '/info/rules'
-      preLoaderRoute: typeof InfoRulesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/info/resources': {
-      id: '/info/resources'
-      path: '/info/resources'
-      fullPath: '/info/resources'
-      preLoaderRoute: typeof InfoResourcesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/info/prizes': {
-      id: '/info/prizes'
-      path: '/info/prizes'
-      fullPath: '/info/prizes'
-      preLoaderRoute: typeof InfoPrizesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/info/materials': {
-      id: '/info/materials'
-      path: '/info/materials'
-      fullPath: '/info/materials'
-      preLoaderRoute: typeof InfoMaterialsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/info/date': {
-      id: '/info/date'
-      path: '/info/date'
-      fullPath: '/info/date'
-      preLoaderRoute: typeof InfoDateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/info/cost': {
-      id: '/info/cost'
-      path: '/info/cost'
-      fullPath: '/info/cost'
-      preLoaderRoute: typeof InfoCostRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gallery_/favorites': {
-      id: '/gallery_/favorites'
-      path: '/gallery/favorites'
-      fullPath: '/gallery/favorites'
-      preLoaderRoute: typeof GalleryFavoritesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gallery_/$year': {
-      id: '/gallery_/$year'
-      path: '/gallery/$year'
-      fullPath: '/gallery/$year'
-      preLoaderRoute: typeof GalleryYearRouteImport
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard_/$teamId': {
@@ -557,18 +480,95 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof DashboardTeamIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/$slug': {
-      id: '/blog/$slug'
-      path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
+    '/gallery_/$year': {
+      id: '/gallery_/$year'
+      path: '/gallery/$year'
+      fullPath: '/gallery/$year'
+      preLoaderRoute: typeof GalleryYearRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/gallery_/favorites_/$slug': {
-      id: '/gallery_/favorites_/$slug'
-      path: '/gallery/favorites/$slug'
-      fullPath: '/gallery/favorites/$slug'
-      preLoaderRoute: typeof GalleryFavoritesSlugRouteImport
+    '/gallery_/favorites': {
+      id: '/gallery_/favorites'
+      path: '/gallery/favorites'
+      fullPath: '/gallery/favorites'
+      preLoaderRoute: typeof GalleryFavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/cost': {
+      id: '/info/cost'
+      path: '/info/cost'
+      fullPath: '/info/cost'
+      preLoaderRoute: typeof InfoCostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/date': {
+      id: '/info/date'
+      path: '/info/date'
+      fullPath: '/info/date'
+      preLoaderRoute: typeof InfoDateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/materials': {
+      id: '/info/materials'
+      path: '/info/materials'
+      fullPath: '/info/materials'
+      preLoaderRoute: typeof InfoMaterialsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/prizes': {
+      id: '/info/prizes'
+      path: '/info/prizes'
+      fullPath: '/info/prizes'
+      preLoaderRoute: typeof InfoPrizesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/resources': {
+      id: '/info/resources'
+      path: '/info/resources'
+      fullPath: '/info/resources'
+      preLoaderRoute: typeof InfoResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/rules': {
+      id: '/info/rules'
+      path: '/info/rules'
+      fullPath: '/info/rules'
+      preLoaderRoute: typeof InfoRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/tips': {
+      id: '/info/tips'
+      path: '/info/tips'
+      fullPath: '/info/tips'
+      preLoaderRoute: typeof InfoTipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizer_/events': {
+      id: '/organizer_/events'
+      path: '/organizer/events'
+      fullPath: '/organizer/events'
+      preLoaderRoute: typeof OrganizerEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizer_/recovery': {
+      id: '/organizer_/recovery'
+      path: '/organizer/recovery'
+      fullPath: '/organizer/recovery'
+      preLoaderRoute: typeof OrganizerRecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizer_/registrations': {
+      id: '/organizer_/registrations'
+      path: '/organizer/registrations'
+      fullPath: '/organizer/registrations'
+      preLoaderRoute: typeof OrganizerRegistrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gallery_/$year_/$slug': {
@@ -578,11 +578,11 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof GalleryYearSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
+    '/gallery_/favorites_/$slug': {
+      id: '/gallery_/favorites_/$slug'
+      path: '/gallery/favorites/$slug'
+      fullPath: '/gallery/favorites/$slug'
+      preLoaderRoute: typeof GalleryFavoritesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gallery_/$year_/event/$event': {
