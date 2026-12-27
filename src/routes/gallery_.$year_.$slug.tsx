@@ -40,6 +40,9 @@ const getGalleryLightboxPhoto = createServerFn({ method: 'GET' })
 
 export const Route = createFileRoute('/gallery_/$year_/$slug')({
   component: GalleryLightboxPage,
+  // Keep one lightbox mounted across page turns (the default remounts on every
+  // `$slug`): its <img>s survive, so Safari doesn't repaint them blank.
+  remountDeps: () => 'lightbox',
   loader: async ({ params }) =>
     await getGalleryLightboxPhoto({
       data: { year: params.year, slug: params.slug },

@@ -40,6 +40,9 @@ const getFavoriteLightboxPhoto = createServerFn({ method: 'GET' })
 
 export const Route = createFileRoute('/gallery_/favorites_/$slug')({
   component: FavoriteLightboxPage,
+  // Keep one lightbox mounted across page turns (the default remounts on every
+  // `$slug`): its <img>s survive, so Safari doesn't repaint them blank.
+  remountDeps: () => 'lightbox',
   loader: async ({ params }) =>
     await getFavoriteLightboxPhoto({ data: params.slug }),
 })

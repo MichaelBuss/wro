@@ -1,8 +1,15 @@
-import { createEffect, createSignal, on } from 'solid-js'
+import { createEffect, createSignal, on, onCleanup } from 'solid-js'
 
 const COMMIT_DISTANCE_RATIO = 0.22
 const COMMIT_VELOCITY_PX_MS = 0.5
 const EDGE_RESISTANCE = 0.35
+/** How far the track nudges when a key or tap has nowhere to go. */
+const EDGE_NUDGE_PX = 24
+const EDGE_NUDGE_MS = 120
+/** Most taps that may wait behind a page turn that is still in flight. */
+const MAX_QUEUED_STEPS = 8
+/** Give up waiting for a navigation that never changes the photo. */
+const BUSY_TIMEOUT_MS = 1500
 
 export interface SwipeNavigationOptions {
   /** Whether a rightward drag ("prev") has somewhere to land. */
@@ -60,6 +67,22 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
   let lastTime = 0
   let velocity = 0
   let exitDirection: 'prev' | 'next' | undefined
+  // A page turn is in flight from the moment it starts until the new photo
+  // lands (`currentKey` changes). Taps arriving meanwhile are counted here
+  // (+1 next, -1 prev) rather than dropped, and replayed one by one with no
+  // glide as each photo lands — so rapid tapping skips the animation instead
+  // of losing taps.
+  let busy = false
+  let queuedSteps = 0
+  let busyTimer: ReturnType<typeof setTimeout> | undefined
+
+  const armBusyTimer = () => {
+    clearTimeout(busyTimer)
+    busyTimer = setTimeout(() => {
+      busy = false
+      queuedSteps = 0
+    }, BUSY_TIMEOUT_MS)
+  }
 
   const setContainer = (el: HTMLElement) => {
     container = el
@@ -104,7 +127,25 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
   // mid-flight — a key repeat, a button tap during the glide, or a fresh
   // drag while a committed one is still animating off.
   const startExit = (direction: 'prev' | 'next') => {
-    if (exitDirection !== undefined || pointerId !== undefined) return
+    if (pointerId !== undefined) return
+    if (busy) {
+      const step = direction === 'next' ? 1 : -1
+      queuedSteps = Math.max(
+        -MAX_QUEUED_STEPS,
+        Math.min(MAX_QUEUED_STEPS, queuedSteps + step),
+      )
+      return
+    }
+    busy = true
+    armBusyTimer()
+    // Right after a photo lands, transitions are still off for the snap. A
+    // glide started now would never fire `transitionend` and the tap would
+    // be lost, so navigate straight away with no slide.
+    if (snapping()) {
+      if (direction === 'next') options.onCommitNext()
+      else options.onCommitPrev()
+      return
+    }
     exitDirection = direction
     const stride = slideStride()
     const target = direction === 'prev' ? stride : -stride
@@ -122,8 +163,7 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
   const onPointerDown = (event: PointerEvent) => {
     // Ignore new gestures while a committed swipe is still animating off,
     // and right/middle mouse "drags", which aren't swipes.
-    if (exitDirection || (event.pointerType === 'mouse' && event.button !== 0))
-      return
+    if (busy || (event.pointerType === 'mouse' && event.button !== 0)) return
 
     pointerId = event.pointerId
     startX = event.clientX
@@ -183,13 +223,28 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
     setOffset(0)
   }
 
+  // A short push toward the side that has nowhere to go, then a spring back
+  // to centre, so a key press at the end of the album still gives feedback
+  // (a dragged swipe gets its rubber band from `EDGE_RESISTANCE`). Skipped
+  // while anything else is moving the track.
+  let nudgeTimer: ReturnType<typeof setTimeout> | undefined
+  const nudge = (direction: 'prev' | 'next') => {
+    if (busy || pointerId !== undefined || snapping()) return
+    clearTimeout(nudgeTimer)
+    setOffset(direction === 'prev' ? EDGE_NUDGE_PX : -EDGE_NUDGE_PX)
+    nudgeTimer = setTimeout(() => setOffset(0), EDGE_NUDGE_MS)
+  }
+  onCleanup(() => clearTimeout(nudgeTimer))
+
   // The keyboard/button entry points into the same commit path a released
-  // swipe takes — no-ops at the ends of the album (nothing to land on).
+  // swipe takes. At the ends of the album (nothing to land on) they nudge.
   const commitPrev = () => {
     if (options.canGoPrev()) startExit('prev')
+    else nudge('prev')
   }
   const commitNext = () => {
     if (options.canGoNext()) startExit('next')
+    else nudge('next')
   }
 
   // Fires for the committed glide (→ navigate) as well as for a cancelled
@@ -200,20 +255,46 @@ export function useSwipeNavigation(options: SwipeNavigationOptions) {
     finishExit()
   }
 
+  // Runs one waiting tap, straight to navigation with no glide (the track is
+  // already centred), once the previous photo has landed.
+  const replayQueuedStep = () => {
+    if (queuedSteps === 0) return
+    const direction = queuedSteps > 0 ? 'next' : 'prev'
+    const canGo =
+      direction === 'next' ? options.canGoNext() : options.canGoPrev()
+    if (!canGo) {
+      queuedSteps = 0
+      return
+    }
+    queuedSteps += direction === 'next' ? -1 : 1
+    busy = true
+    armBusyTimer()
+    if (direction === 'next') options.onCommitNext()
+    else options.onCommitPrev()
+  }
+
   // The committed glide parks the track at ±stride with the neighbour pane
   // centred; navigation then swaps that neighbour into the *centre* pane.
   // Snap `offset` back to 0 the moment that swap lands (this key changing is
   // the signal it has) so the photo stays put — same pane content, same
   // screen position — instead of jumping. `defer` skips the initial run, and
-  // transitions are suppressed for the snap so it doesn't slide; re-enabled a
-  // frame later, by when `offset` is unchanged so nothing animates.
+  // transitions are suppressed for the snap so it doesn't slide; re-enabled two
+  // frames later, by when `offset` is unchanged so nothing animates.
   createEffect(
     on(
       options.currentKey,
       () => {
         setSnapping(true)
         setOffset(0)
-        requestAnimationFrame(() => setSnapping(false))
+        busy = false
+        clearTimeout(busyTimer)
+        replayQueuedStep()
+        // Two frames, not one: a single `requestAnimationFrame` can run before
+        // the browser has applied the snapped (no-transition) style, in which
+        // case re-enabling transitions animates the snap as a slide back.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => setSnapping(false))
+        })
       },
       { defer: true },
     ),

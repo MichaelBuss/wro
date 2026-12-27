@@ -20,6 +20,20 @@ interface LightboxPhotoPaneProps {
 }
 
 /**
+ * Sizes a layer to the largest box of the photo's aspect ratio that fits the
+ * pane (the pane is a size container). Both layers use it, so the photo and
+ * its placeholder are always identical — even when the file picked from
+ * `srcset` is smaller than the pane.
+ */
+function fitStyle(item: GalleryItem) {
+  return {
+    'aspect-ratio': `${item.width} / ${item.height}`,
+    width: `min(100cqw, calc(100cqh * ${item.width} / ${item.height}))`,
+    height: 'auto',
+  }
+}
+
+/**
  * One slide of the lightbox's swipe track: a colour placeholder sized to
  * the photo's real aspect ratio (known up front from frontmatter, so it's
  * never a size guess) that the actual photo cross-fades over once it has
@@ -70,7 +84,9 @@ export function LightboxPhotoPane(props: LightboxPhotoPaneProps) {
     //      collapse to 0 — but an SVG is a replaced element sized from its
     //      width/height attributes exactly like the <img>, so the two
     //      layers stay pixel-identical across every viewport and aspect.
-    <div class="grid h-full w-full flex-none grid-cols-[1fr] grid-rows-[1fr] place-items-center">
+    // In compact-wide the photo sits against the chrome column (justify
+    // towards it), so the gap to the caption is the same for every photo.
+    <div class="[container-type:size] grid h-full w-full flex-none grid-cols-[1fr] grid-rows-[1fr] place-items-center controls-left:compact-wide:justify-items-start controls-right:compact-wide:justify-items-end">
       <Show when={props.item}>
         {(item) => (
           <>
@@ -79,7 +95,10 @@ export function LightboxPhotoPane(props: LightboxPhotoPaneProps) {
               width={item().width}
               height={item().height}
               class="col-start-1 row-start-1 h-auto max-h-full w-auto min-h-0 max-w-full min-w-0 rounded-lg"
-              style={{ 'background-color': item().color }}
+              style={{
+                'background-color': item().color,
+                ...fitStyle(item()),
+              }}
             />
             <img
               ref={imgRef}
@@ -102,11 +121,10 @@ export function LightboxPhotoPane(props: LightboxPhotoPaneProps) {
                 !props.eager && 'transition-opacity duration-300',
                 !props.eager && (loaded() ? 'opacity-100' : 'opacity-0'),
               )}
-              style={
-                props.viewTransitionName === undefined
-                  ? undefined
-                  : { 'view-transition-name': props.viewTransitionName }
-              }
+              style={{
+                ...fitStyle(item()),
+                'view-transition-name': props.viewTransitionName,
+              }}
             />
           </>
         )}
