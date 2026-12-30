@@ -10,6 +10,7 @@ import { useSwipeNavigation } from '~/lib/use-swipe-navigation'
 import { prefersReducedMotion } from '~/lib/view-transitions'
 import { LightboxCaption } from './lightbox-caption'
 import { LightboxCloseButton } from './lightbox-close-button'
+import { LightboxGrid } from './lightbox-grid'
 import { LightboxPagination } from './lightbox-pagination'
 import { LightboxPhotoPane } from './lightbox-photo-pane'
 
@@ -219,45 +220,44 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
       aria-label={props.item.caption ?? props.item.alt}
       tabIndex={-1}
       class={cx(
-        'fixed inset-0 z-50 bg-black/95 pt-safe pr-safe pb-safe pl-safe outline-none',
+        'fixed inset-0 z-50 bg-black/95 outline-none',
         // Fully opaque on the space-tight phone layouts (the page bleeding
         // through the chrome gutter looked messy there); the roomier large
         // layout keeps its slightly-translucent scrim.
         'compact-wide:bg-black compact-tall:bg-black',
       )}
     >
-      <div
+      <LightboxGrid
         class={cx(
-          'grid h-full w-full grid-rows-[auto_1fr_auto]',
+          'h-full w-full pt-safe pr-safe pb-safe pl-safe',
           // compact-wide: the content (photo + column) is never wider than 2.6x
           // the window height and is centred; the scrim above stays full width.
           'compact-wide:mx-auto compact-wide:max-w-[calc(100dvh*2.6)]',
-          // compact-wide: a chrome column on the window-control side (macOS
-          // left / Windows right, chosen by the <html data-controls> attribute)
-          // + the image on the other. About a quarter of the window, clamped
-          // (window-only, not `auto`) so a photo's aspect ratio can never nudge
-          // the chrome sideways between pages.
-          'compact-wide:grid-rows-[auto_1fr]',
-          'controls-left:compact-wide:grid-cols-[clamp(11rem,24vw,22rem)_1fr]',
-          'controls-right:compact-wide:grid-cols-[1fr_clamp(11rem,24vw,22rem)]',
+          // compact-wide: the chrome column sits on the window-control side
+          // (macOS left / Windows right, chosen by <html data-controls>).
+          // `rtl` mirrors the columns; the slots themselves stay `ltr`.
+          'controls-right:compact-wide:[direction:rtl] *:[direction:ltr]',
         )}
       >
         {/* Its own top row in the large/compact-tall shapes; in compact-wide it
           moves to the top corner of the chrome column (the window-control
           side). Single instance throughout — only its grid placement and
           alignment change per mode. */}
-        <LightboxCloseButton
-          ref={(el) => {
-            closeRef = el
-          }}
-          onClick={close}
-          variant="floating"
+        <LightboxGrid.close
           class={cx(
-            'row-start-1 col-start-1 z-20 m-4 compact-tall:m-2 compact-wide:self-start',
-            'controls-left:justify-self-start controls-right:justify-self-end',
-            'controls-right:compact-wide:col-start-2',
+            'z-20 m-4 flex compact-tall:m-2 compact-wide:self-start',
+            // Physical sides: `start`/`end` would flip with the grid's `rtl`.
+            'controls-left:[justify-self:left] controls-right:[justify-self:right]',
           )}
-        />
+        >
+          <LightboxCloseButton
+            ref={(el) => {
+              closeRef = el
+            }}
+            onClick={close}
+            variant="floating"
+          />
+        </LightboxGrid.close>
 
         {/* The image always owns its own grid cell — never shares one with the
           chrome — so there's no overlap to manage in any mode. In compact-wide
@@ -268,13 +268,11 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           The outer element keeps the padding and the pointer handlers (so the
           padded area still takes a swipe); the inner one clips the prev/next
           panes riding just outside it, at the padding edge. */}
-        <div
+        <LightboxGrid.stage
           ref={stageRef}
           class={cx(
-            'col-start-1 row-start-2 flex min-h-0 min-w-0 touch-none items-center justify-center px-4 select-none compact-tall:px-2',
-            'compact-wide:row-start-1 compact-wide:row-span-2 compact-wide:p-2',
-            'controls-left:compact-wide:col-start-2',
-            'controls-right:compact-wide:col-start-1',
+            'flex min-h-0 min-w-0 touch-none items-center justify-center px-4 select-none compact-tall:px-2',
+            'compact-wide:p-2',
           )}
           onPointerDown={handlePointerDown}
           onPointerMove={swipe.onPointerMove}
@@ -319,7 +317,7 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
               </For>
             </div>
           </div>
-        </div>
+        </LightboxGrid.stage>
 
         {/* Pagination + caption, always rendered together in the dedicated
           chrome row (large/compact-tall) or chrome column (compact-wide) —
@@ -330,14 +328,14 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
           row, so its bottom edge is pinned to the column bottom and never
           moves across prev/next; a longer caption grows upward into the 1fr
           spacer above it. */}
-        <div
+        <LightboxGrid.chrome
           ref={chromeRef}
           class={cx(
-            'lightbox-caption row-start-3 col-start-1 grid justify-items-center gap-2 px-6 py-6 text-center text-white/90',
+            'lightbox-caption grid justify-items-center gap-2 px-6 py-6 text-center text-white/90',
             'compact-tall:gap-1 compact-tall:px-4 compact-tall:py-3',
-            'compact-wide:row-start-2 compact-wide:h-full compact-wide:grid-rows-[1fr_auto_1fr_auto] compact-wide:gap-0 compact-wide:px-5 compact-wide:py-6',
-            'controls-left:compact-wide:col-start-1 controls-left:compact-wide:justify-items-start controls-left:compact-wide:text-left',
-            'controls-right:compact-wide:col-start-2 controls-right:compact-wide:justify-items-end controls-right:compact-wide:text-right',
+            'compact-wide:h-full compact-wide:grid-rows-[1fr_auto_1fr_auto] compact-wide:gap-0 compact-wide:px-5 compact-wide:py-6',
+            'controls-left:compact-wide:justify-items-start controls-left:compact-wide:text-left',
+            'controls-right:compact-wide:justify-items-end controls-right:compact-wide:text-right',
           )}
         >
           {/* Caption/location floats in the middle band between the close button
@@ -370,8 +368,8 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
               onNext={pageNext}
             />
           </div>
-        </div>
-      </div>
+        </LightboxGrid.chrome>
+      </LightboxGrid>
     </div>
   )
 }
