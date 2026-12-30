@@ -10,12 +10,12 @@
 
 FROM node:24.16.0-alpine3.22 AS deps
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 FROM node:24.16.0-alpine3.22 AS build
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 # Prerendering needs no database: only static content pages are prerendered.
