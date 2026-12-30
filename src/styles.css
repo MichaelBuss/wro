@@ -1,3 +1,11 @@
+/* typed-grid-areas puts its grid CSS in its own cascade layer. Declared first,
+ * it ranks below Tailwind's layers, so utilities on a grid or slot (`z-20`)
+ * win over it, as its docs intend for "your own classes". Otherwise the layer
+ * is declared by the grid's <style> tag, which the server renders after this
+ * stylesheet, and beats every utility.
+ * https://github.com/MichaelBuss/typed-grid-areas/issues/98 */
+@layer typed-grid-areas;
+
 @import 'tailwindcss';
 
 @plugin "@tailwindcss/typography";
@@ -15,7 +23,10 @@
  * "wide" chrome only pays off once the viewport is clearly landscape (a
  * phone lying down is ~16/9+), while near-square viewports look cramped
  * with a fixed chrome column stealing width, so they fall to the roomier
- * stacked "tall" layout. */
+ * stacked "tall" layout.
+ *
+ * The lightbox grid repeats `compact-wide` and `tiny` as size queries in
+ * src/components/gallery/lightbox-layout.ts. Keep them in sync. */
 @custom-variant compact-wide
   (@media ((max-width: 500px) or (max-height: 500px)) and (min-aspect-ratio: 3/2) and (not (max-height: 300px)) and (not ((max-height: 420px) and (max-aspect-ratio: 3/2))));
 @custom-variant compact-tall
