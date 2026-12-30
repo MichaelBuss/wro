@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@^5/schema/sveltia-cms.json
 backend:
   name: github
   repo: MichaelBuss/wro
@@ -7,9 +8,6 @@ backend:
   # App callback URL must be {base_url}/callback — see
   # sveltia-authenticator/README.md for the required environment variables.
   base_url: https://auth.wro-denmark.dk
-
-# Only activates on localhost — lets the CMS read/write your working tree directly.
-local_backend: true
 
 media_folder: public/uploads
 public_folder: /uploads
@@ -37,18 +35,8 @@ collections:
     fields:
       - { label: Title, name: title, widget: string }
       - { label: Publish Date, name: date, widget: datetime }
-      - {
-          label: Description,
-          name: description,
-          widget: text,
-          required: false,
-        }
-      - {
-          label: Featured Image,
-          name: image,
-          widget: image,
-          required: false,
-        }
+      - { label: Description, name: description, widget: text, required: false }
+      - { label: Featured Image, name: image, widget: image, required: false }
       - { label: Body, name: body, widget: markdown }
 
   - name: gallery
@@ -58,16 +46,11 @@ collections:
     slug: '{{slug}}'
     media_folder: ''
     public_folder: ''
-    hint: Each photo's image is stored alongside its entry in content/gallery/. Photos are grouped by year on the /gallery page. Favorited photos appear in the homepage preview and as the highlight teaser for their year. Adding many photos at once? Use `npm run gallery:add` from the terminal instead of clicking through the CMS one entry at a time. Adding a photo here (rather than via `gallery:add`/`gallery:wizard`) skips writing its width/height/color, so run `npm run gallery:sync-dimensions` afterwards — `npm run lint` fails until you do.
+    description: Each photo's image is stored alongside its entry in content/gallery/. Photos are grouped by year on the /gallery page. Favorited photos appear in the homepage preview and as the highlight teaser for their year. Adding many photos at once? Use `npm run gallery:add` from the terminal instead of clicking through the CMS one entry at a time. Adding a photo here (rather than via `gallery:add`/`gallery:wizard`) skips writing its width/height/color, so run `npm run gallery:sync-dimensions` afterwards — `npm run lint` fails until you do.
     fields:
       - { label: Image, name: image, widget: image }
       - { label: Alt Text, name: alt, widget: string }
-      - {
-          label: Description,
-          name: description,
-          widget: text,
-          required: false,
-        }
+      - { label: Description, name: description, widget: text, required: false }
       - {
           label: Date Taken,
           name: date,
@@ -75,7 +58,7 @@ collections:
           format: 'YYYY-MM-DD',
           date_format: 'YYYY-MM-DD',
           time_format: false,
-          hint: Drives sort order and which year this photo appears under on the /gallery page. Use the photo's actual capture date — prefer running `npm run gallery:add`/`npm run gallery:wizard`, which fill this in automatically from the photo's EXIF data.,
+          hint: "Drives sort order and which year this photo appears under on the /gallery page. Use the photo's actual capture date — prefer running `npm run gallery:add`/`npm run gallery:wizard`, which fill this in automatically from the photo's EXIF data.",
         }
       - {
           label: Event,
@@ -83,7 +66,7 @@ collections:
           widget: select,
           options: ['Danish Final', 'World Final', 'Panic Weekend', 'Misc'],
           required: false,
-          hint: When a year has photos from both events, this splits that year's page into separate Danish final / world final sections. Leave blank if the year has only one event.,
+          hint: "When a year has photos from both events, this splits that year's page into separate Danish final / world final sections. Leave blank if the year has only one event.",
         }
       - {
           label: Location,
@@ -102,9 +85,25 @@ collections:
       - {
           label: Focal Point,
           name: position,
-          widget: string,
+          widget: select,
           required: false,
-          hint: 'CSS object-position value, e.g. "top center", "center", "bottom right"',
+          options:
+            [
+              center,
+              top,
+              bottom,
+              left,
+              right,
+              top left,
+              top center,
+              top right,
+              center left,
+              center right,
+              bottom left,
+              bottom center,
+              bottom right,
+            ],
+          hint: 'Which part of the photo stays visible when it is cropped',
         }
 
   - name: quotes
@@ -112,7 +111,7 @@ collections:
     folder: content/quotes
     create: true
     slug: '{{slug}}'
-    hint: Testimonials from past participants. The quote with the lowest order number appears featured on the homepage.
+    description: Testimonials from past participants. The quote with the lowest order number appears featured on the homepage.
     fields:
       - { label: Quote, name: quote, widget: text }
       - {
@@ -139,7 +138,7 @@ collections:
     folder: content/practical-tips
     create: true
     slug: '{{slug}}'
-    hint: Competition preparation tips. The three with the lowest order numbers appear on the homepage.
+    description: Competition preparation tips. The three with the lowest order numbers appear on the homepage.
     fields:
       - { label: Title, name: title, widget: string }
       - { label: Description, name: description, widget: text }
@@ -198,7 +197,6 @@ collections:
       - name: prizes
         label: Prizes
         file: content/pages/prizes.md
-        hint: Prize podium entries are ordered — first entry = 1st place, second = 2nd place, etc.
         fields:
           - label: Prize Podium
             name: prizes
@@ -287,7 +285,6 @@ collections:
       - name: rules
         label: Regler
         file: content/pages/rules.md
-        hint: Regler opdelt efter kategori. Materialer uden URL vises som "kommer snart".
         fields:
           - { label: Intro, name: intro, widget: text }
           - {

@@ -12,7 +12,7 @@ codeAnchors:
   - public/cms/index.html
 overview: >
   A typed content layer that moves editable copy from hardcoded constants and
-  JSX into Markdown files managed by Decap CMS, with a Zod-validated registry
+  JSX into Markdown files managed by Sveltia CMS, with a Zod-validated registry
   as the single source of truth for content shape.
 ---
 
@@ -39,7 +39,7 @@ We needed content to be editable through a CMS while keeping full type safety an
 
 ## Core Idea
 
-Content lives in Markdown frontmatter files under `content/`, editable via Decap CMS. A **Zod schema registry** (`src/content/registry.ts`) defines the expected shape for every content type. Server-side accessor functions parse and validate the content, returning fully typed data to route loaders.
+Content lives in Markdown frontmatter files under `content/`, editable via Sveltia CMS. A **Zod schema registry** (`src/content/registry.ts`) defines the expected shape for every content type. Server-side accessor functions parse and validate the content, returning fully typed data to route loaders.
 
 The Markdown is inlined into the build via Vite's `import.meta.glob` (raw, eager), so content is available identically in dev SSR and in the deployed function with no server-runtime storage layer. Publishing edited content therefore requires a rebuild — acceptable for a Git-backed, CDN-served site.
 
@@ -53,7 +53,7 @@ The system distinguishes two kinds of content:
 
 **Folder collections** — a directory of files where each file is an item (e.g. `content/gallery/*.md`). Used for repeating content like gallery images or blog posts. Accessed via `getCollectionItems('gallery')`.
 
-This mirrors Decap CMS's own `files` vs `folder` collection distinction, keeping the CMS config and the server layer conceptually aligned.
+This mirrors Sveltia CMS's own `files` vs `folder` collection distinction, keeping the CMS config and the server layer conceptually aligned.
 
 ## The Registry as Single Source of Truth
 
@@ -70,7 +70,7 @@ Adding a new content type means adding a key + schema to the registry. The type 
 
 ```mermaid
 graph LR
-  CMS[Decap CMS] -->|writes| MD[content/*.md]
+  CMS[Sveltia CMS] -->|writes| MD[content/*.md]
   MD -->|read + parse| Server[src/server/content.ts]
   Registry[src/content/registry.ts] -->|Zod schemas| Server
   Server -->|typed data| Loader[Route loader via createServerFn]
