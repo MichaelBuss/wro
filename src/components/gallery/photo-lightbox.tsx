@@ -8,6 +8,7 @@ import { useSwipeNavigation } from '~/lib/use-swipe-navigation'
 import { prefersReducedMotion } from '~/lib/view-transitions'
 import { LightboxCaption } from './lightbox-caption'
 import { LightboxCloseButton } from './lightbox-close-button'
+import { LightboxGrid } from './lightbox-grid'
 import { LightboxInfoButton } from './lightbox-info-button'
 import { LightboxPagination } from './lightbox-pagination'
 import { LightboxPhotoPane } from './lightbox-photo-pane'
@@ -209,74 +210,59 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
       aria-label={props.item.caption ?? props.item.alt}
       tabIndex={-1}
       class={cx(
-        'group/lightbox fixed inset-0 z-50 bg-black/95 pt-safe pr-safe pb-safe pl-safe outline-none',
+        'group/lightbox fixed inset-0 z-50 bg-black/95 outline-none',
         // Fully opaque on the space-tight phone layouts (the page bleeding
         // through the chrome gutter looked messy there); the roomier large
         // layout keeps its slightly-translucent scrim.
         'compact-wide:bg-black compact-tall:bg-black tiny:bg-black',
       )}
     >
-      <div
+      {/* Placement per mode comes from `lightboxLayout`. The safe-area padding
+        is on the grid, not the dialog, so the grid's size container is the
+        whole window and its size queries see what the media query variants
+        in the classes below see. */}
+      <LightboxGrid
         class={cx(
-          'grid h-full w-full grid-rows-[auto_1fr_auto]',
-          // tiny: one cell, with everything stacked on the photo.
-          'tiny:grid-cols-[minmax(0,1fr)] tiny:grid-rows-[minmax(0,1fr)]',
+          'h-full w-full pt-safe pr-safe pb-safe pl-safe',
+          // Mirrors the columns for window controls on the right; see
+          // lightbox-layout.ts. The slots read left to right again.
+          'controls-right:[direction:rtl] *:[direction:ltr]',
           // compact-wide: the content (photo + column) is never wider than 2.6x
           // the window height and is centred; the scrim above stays full width.
           // The 42rem floor keeps very short windows from squeezing the photo.
           'compact-wide:mx-auto compact-wide:max-w-[max(42rem,calc(100dvh*2.6))]',
-          // compact-wide: a chrome column on the window-control side (macOS
-          // left / Windows right, chosen by the <html data-controls> attribute)
-          // + the image on the other. About a quarter of the window, clamped
-          // (window-only, not `auto`) so a photo's aspect ratio can never nudge
-          // the chrome sideways between pages.
-          'compact-wide:grid-rows-[auto_minmax(0,1fr)]',
-          'controls-left:compact-wide:grid-cols-[clamp(11rem,24vw,22rem)_1fr]',
-          'controls-right:compact-wide:grid-cols-[1fr_clamp(11rem,24vw,22rem)]',
         )}
       >
-        {/* Its own top row in the large/compact-tall shapes; in compact-wide it
-          moves to the top corner of the chrome column (the window-control
-          side). Single instance throughout — only its grid placement and
-          alignment change per mode. */}
-        <LightboxCloseButton
-          onClick={close}
-          variant="floating"
+        {/* In `tiny` the buttons are layers on the photo, like the caption.
+          typed-grid-areas gives every layer the same `z-index`, so `z-20`
+          keeps them above the caption, which comes later in the DOM. The DOM
+          order stays close, info, photo, caption, pager for keyboard focus. */}
+        <LightboxGrid.close
           class={cx(
-            'tiny:m-1.5 tiny:self-start',
-            TINY_OVERLAY_CONTROL,
-            'row-start-1 col-start-1 z-20 m-4 compact-tall:m-2 compact-wide:m-[min(1rem,3dvh)] compact-wide:self-start',
-            'controls-left:justify-self-start controls-right:justify-self-end',
-            'controls-right:compact-wide:col-start-2',
-          )}
-        />
-
-        <LightboxInfoButton
-          expanded={showInfo()}
-          onClick={() => setShowInfo((shown) => !shown)}
-          class={cx(
-            'z-20 m-1.5 hidden self-start tiny:col-start-1 tiny:row-start-1 tiny:block',
-            'controls-left:justify-self-end controls-right:justify-self-start',
+            'z-20 flex m-4 compact-tall:m-2 compact-wide:m-[min(1rem,3dvh)] tiny:m-1.5',
             TINY_OVERLAY_CONTROL,
           )}
-        />
+        >
+          <LightboxCloseButton onClick={close} variant="floating" />
+        </LightboxGrid.close>
 
-        {/* The image always owns its own grid cell — never shares one with the
-          chrome — so there's no overlap to manage in any mode. In compact-wide
-          it fills the non-chrome column across both rows. The viewport-edge
-          gutter has to live on this wrapper rather than the panes themselves —
-          padding and `rounded-lg` on the same box would clip the rounding at
-          the padded (outer) edge, leaving each photo's own corners square.
-          The outer element keeps the padding and the pointer handlers (so the
-          padded area still takes a swipe); the inner one clips the prev/next
-          panes riding just outside it, at the padding edge. */}
-        <div
+        <LightboxGrid.info class={cx('z-20 flex m-1.5', TINY_OVERLAY_CONTROL)}>
+          <LightboxInfoButton
+            expanded={showInfo()}
+            onClick={() => setShowInfo((shown) => !shown)}
+          />
+        </LightboxGrid.info>
+
+        {/* The viewport-edge gutter has to live on this slot rather than the
+          panes themselves — padding and `rounded-lg` on the same box would clip
+          the rounding at the padded (outer) edge, leaving each photo's own
+          corners square. The slot keeps the padding and the pointer handlers
+          (so the padded area still takes a swipe); the inner element clips the
+          prev/next panes riding just outside it, at the padding edge. */}
+        <LightboxGrid.stage
           class={cx(
-            'col-start-1 row-start-2 flex min-h-0 min-w-0 touch-none items-center justify-center px-4 select-none compact-tall:px-2',
-            'tiny:row-start-1 tiny:p-1',
-            'compact-wide:row-start-1 compact-wide:row-span-2 compact-wide:p-2',
-            'controls-left:compact-wide:col-start-2',
-            'controls-right:compact-wide:col-start-1',
+            'flex min-h-0 min-w-0 touch-none items-center justify-center px-4 select-none compact-tall:px-2',
+            'tiny:p-1 compact-wide:p-2',
           )}
           onPointerDown={handlePointerDown}
           onPointerMove={swipe.onPointerMove}
@@ -321,42 +307,35 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
               </For>
             </div>
           </div>
-        </div>
+        </LightboxGrid.stage>
 
-        {/* Pagination + caption, always rendered together in the dedicated
-          chrome row (large/compact-tall) or chrome column (compact-wide) —
-          never an overlay on the image. In compact-wide this becomes a
-          full-height [1fr auto auto] grid: caption + pager are grounded to
-          the bottom of the column (like a native photo viewer's metadata)
-          and edge-aligned to the window-control side. The pager is the last
-          row, so its bottom edge is pinned to the column bottom and never
-          moves across prev/next; a longer caption grows upward into the 1fr
-          spacer above it. */}
-        <div
+        {/* Caption and pager are two slots, so the grid can move them per
+          mode. Their padding adds up to the one chrome block they used to
+          share: the caption takes the top padding and the gap, the pager the
+          bottom padding. In compact-wide the pager is the last row, so its
+          bottom edge is pinned to the column bottom and never moves across
+          prev/next; a longer caption grows into the spacer rows around it.
+          In tiny both are layers on the photo; with the caption shown, their
+          two backgrounds cover the whole photo. */}
+        <LightboxGrid.caption
           class={cx(
-            'lightbox-caption row-start-3 col-start-1 grid justify-items-center gap-2 px-6 py-6 text-center text-white/90',
-            'compact-tall:gap-1 compact-tall:px-4 compact-tall:py-3',
-            'compact-wide:row-start-2 compact-wide:h-full compact-wide:min-h-0 compact-wide:grid-rows-[1fr_minmax(0,auto)_1fr_auto] compact-wide:gap-0 compact-wide:px-5 compact-wide:py-[min(1.5rem,3dvh)]',
-            'controls-left:compact-wide:col-start-1 controls-left:compact-wide:justify-items-start controls-left:compact-wide:text-left',
-            'controls-right:compact-wide:col-start-2 controls-right:compact-wide:justify-items-end controls-right:compact-wide:text-right',
-            // tiny: a layer over the photo holding the pager, and the caption
-            // once asked for. It lets swipes through while the caption is off.
-            'tiny:z-10 tiny:row-start-1 tiny:h-full tiny:min-h-0 tiny:grid-rows-[minmax(0,1fr)_auto] tiny:gap-1 tiny:px-2 tiny:py-1.5',
-            showInfo() ? 'tiny:bg-black/85' : 'tiny:pointer-events-none',
+            'lightbox-caption grid min-h-0 grid-rows-[minmax(0,1fr)] px-6 pt-6 pb-2 text-center text-white/90',
+            'compact-tall:px-4 compact-tall:pt-3 compact-tall:pb-1',
+            'compact-wide:px-5 compact-wide:pt-[min(1.5rem,3dvh)] compact-wide:pb-0',
+            'controls-left:compact-wide:text-left controls-right:compact-wide:text-right',
+            'tiny:px-2 tiny:pt-1.5 tiny:pb-1',
+            showInfo() ? 'tiny:bg-black/85' : 'tiny:hidden',
           )}
         >
-          {/* Caption/location floats in the middle band between the close button
-            (top of the column) and the pager (pinned to the bottom); the two
-            1fr spacers keep it centred regardless of caption length. When the
-            window is too short for it, it scrolls and the pager stays put. */}
+          {/* When the window is too short for the caption, it scrolls and the
+            pager stays put. */}
           <div
             class={cx(
-              'grid justify-items-center gap-1 compact-wide:row-start-2 compact-wide:min-h-0 compact-wide:overflow-y-auto compact-wide:[scrollbar-width:thin] compact-wide:[scrollbar-color:rgb(255_255_255/0.3)_transparent]',
+              'grid justify-items-center gap-1 compact-wide:min-h-0 compact-wide:overflow-y-auto compact-wide:[scrollbar-width:thin] compact-wide:[scrollbar-color:rgb(255_255_255/0.3)_transparent]',
               'controls-left:compact-wide:justify-items-start',
               'controls-right:compact-wide:justify-items-end',
               // Side padding keeps the text clear of the corner buttons.
-              'tiny:row-start-1 tiny:min-h-0 tiny:w-full tiny:overflow-y-auto tiny:px-12 tiny:[align-content:safe_center]',
-              !showInfo() && 'tiny:hidden',
+              'tiny:min-h-0 tiny:w-full tiny:overflow-y-auto tiny:px-12 tiny:[align-content:safe_center]',
             )}
           >
             <LightboxCaption
@@ -367,10 +346,22 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
               location={props.eventLocation}
             />
           </div>
+        </LightboxGrid.caption>
 
+        <LightboxGrid.pager
+          class={cx(
+            'lightbox-caption grid justify-items-center px-6 pb-6 text-white/90',
+            'compact-tall:px-4 compact-tall:pb-3',
+            'compact-wide:px-5 compact-wide:pb-[min(1.5rem,3dvh)]',
+            // tiny: a bar across the bottom of the photo. It lets swipes
+            // through while the caption is off.
+            'tiny:px-2 tiny:pb-1.5',
+            showInfo() ? 'tiny:bg-black/85' : 'tiny:pointer-events-none',
+          )}
+        >
           <div
             class={cx(
-              'compact-wide:row-start-4 tiny:pointer-events-auto tiny:row-start-2 tiny:rounded-full tiny:bg-black/60 tiny:px-1',
+              'tiny:pointer-events-auto tiny:rounded-full tiny:bg-black/60 tiny:px-1',
               TINY_OVERLAY_CONTROL,
             )}
           >
@@ -384,8 +375,8 @@ export function PhotoLightbox(props: PhotoLightboxProps) {
               onNext={pageNext}
             />
           </div>
-        </div>
-      </div>
+        </LightboxGrid.pager>
+      </LightboxGrid>
     </div>
   )
 }
