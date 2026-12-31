@@ -1,6 +1,5 @@
 import '@fontsource/inter'
-import '@fontsource-variable/fraunces/full.css'
-import '@fontsource-variable/fraunces/full-italic.css'
+import '../fonts.css'
 import {
   HeadContent,
   Link,
