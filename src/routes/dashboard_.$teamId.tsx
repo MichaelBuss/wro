@@ -1,14 +1,16 @@
-import { Link, createFileRoute, redirect, useRouter } from '@tanstack/solid-router'
+import {
+  Link,
+  createFileRoute,
+  redirect,
+  useRouter,
+} from '@tanstack/solid-router'
 import { For, Show, createSignal } from 'solid-js'
 import { PageShell } from '~/components/layout'
 import { Button, Heading, StatusBadge } from '~/components/ui'
 import { checkAgeBandEligibility } from '~/lib/age-band'
 import { getSession } from '~/lib/auth-functions'
 import { decideDashboardAccess } from '~/lib/dashboard-access'
-import {
-  canCoachWithdraw,
-  isCoachEditable,
-} from '~/lib/registration-lifecycle'
+import { canCoachWithdraw, isCoachEditable } from '~/lib/registration-lifecycle'
 import {
   addParticipantFn,
   getTeamDetailsFn,
@@ -146,7 +148,10 @@ function TeamDetailPage() {
     }
   }
 
-  async function handleUpdateParticipant(participantId: string, e: SubmitEvent) {
+  async function handleUpdateParticipant(
+    participantId: string,
+    e: SubmitEvent,
+  ) {
     e.preventDefault()
     const name = editName().trim()
     const birthYear = parseInt(editYear(), 10)
@@ -210,7 +215,9 @@ function TeamDetailPage() {
           <StatusBadge status={loaderData().details.team.status} />
         </div>
         <p class="text-sm text-muted-foreground mb-6">
-          {isEditable() ? 'Redigér holddetaljer' : 'Holddetaljer (skrivebeskyttet)'}
+          {isEditable()
+            ? 'Redigér holddetaljer'
+            : 'Holddetaljer (skrivebeskyttet)'}
         </p>
 
         <Show when={isEditable()}>
@@ -264,7 +271,8 @@ function TeamDetailPage() {
           <Show when={loaderData().details.category}>
             {(cat) => (
               <p class="mt-1 text-xs text-muted-foreground">
-                Årgange: {cat().minBirthYear ?? '—'} – {cat().maxBirthYear ?? '—'}
+                Årgange: {cat().minBirthYear ?? '—'} –{' '}
+                {cat().maxBirthYear ?? '—'}
               </p>
             )}
           </Show>
@@ -437,7 +445,8 @@ function TeamDetailPage() {
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">
-                E-mail <span class="text-muted-foreground text-xs">(valgfri)</span>
+                E-mail{' '}
+                <span class="text-muted-foreground text-xs">(valgfri)</span>
               </label>
               <input
                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
@@ -451,7 +460,8 @@ function TeamDetailPage() {
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">
-                Organisation <span class="text-muted-foreground text-xs">(valgfri)</span>
+                Organisation{' '}
+                <span class="text-muted-foreground text-xs">(valgfri)</span>
               </label>
               <input
                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"

@@ -62,7 +62,7 @@ Everything a provisioner needs to set per container. App-level variables except 
 | `BETTER_AUTH_URL`           | recommended               | Public origin Better Auth runs on, e.g. `https://beta.wro-denmark.dk`.                                                                            |
 | `PASSKEY_RP_ID`             | before registration opens | WebAuthn relying-party ID (host without protocol/port). Origin-bound — see the hostname caveat in [ADR 0001](../adr/0001-hetzner-vps-coolify.md). |
 | `ORGANIZER_EMAIL_ALLOWLIST` | no                        | Comma-separated emails auto-granted the organizer role on first signup (see [Authentication](authentication.md)).                                 |
-| `ORGANIZER_SETUP_SECRET`    | for organizer signup      | At least 16 characters. An allowlisted email can only sign up via `/login?setup=<value>`. |
+| `ORGANIZER_SETUP_SECRET`    | for organizer signup      | At least 16 characters. An allowlisted email can only sign up via `/login?setup=<value>`.                                                         |
 
 **Sveltia Authenticator container** (the CMS's GitHub OAuth token-exchange gateway, [`sveltia-authenticator/`](../../sveltia-authenticator) — required for CMS login):
 

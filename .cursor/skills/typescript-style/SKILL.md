@@ -172,8 +172,7 @@ description: TypeScript type safety practices for the wro project. Use when work
 
   ```ts
   type Result<T, E extends Error> =
-    | { ok: true; value: T }
-    | { ok: false; error: E }
+    { ok: true; value: T } | { ok: false; error: E }
   ```
 
 ## Indexed Access Awareness
@@ -187,7 +186,7 @@ From `src/lib/utils.ts`:
 - **`nonNullable`** — use with `filter()` as a type-safe alternative to `filter(Boolean)`:
 
   ```ts
-  [1, 2, null, undefined].filter(nonNullable) // number[]
+  ;[1, 2, null, undefined].filter(nonNullable) // number[]
   ```
 
 - **`DistributiveOmit<TOriginal, TKeysToExclude>`** — union-safe alternative to `Omit<>`. Use this when omitting keys from a discriminated union; plain `Omit` collapses the union.

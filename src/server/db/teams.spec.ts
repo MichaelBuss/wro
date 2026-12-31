@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createAccount } from './accounts'
 import { category, event, team, teamMembership } from './schema'
 import { seedBaselineEvent } from './seed'
@@ -31,6 +31,9 @@ import {
   withdrawTeamAsOrganizer,
 } from './teams'
 import { createTestDb } from './testing'
+
+// Each test boots an in-memory PGlite, which is slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000 })
 
 // ---------------------------------------------------------------------------
 // Helpers

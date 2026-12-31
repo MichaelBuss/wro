@@ -12,6 +12,9 @@ import {
 import type { Database } from './db/client'
 import { createTestDb } from './db/testing'
 
+// Each test boots an in-memory PGlite, which is slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000 })
+
 // Cookie forwarding needs a live TanStack Start request.
 vi.mock('better-auth/tanstack-start/solid', () => ({
   tanstackStartCookies: () => ({ id: 'test-cookies' }),

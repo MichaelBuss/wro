@@ -12,7 +12,9 @@ interface RenderPageOptions {
 const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export const getDomainPatterns = (allowedDomains: string | undefined): Array<string> =>
+export const getDomainPatterns = (
+  allowedDomains: string | undefined,
+): Array<string> =>
   (allowedDomains ?? '')
     .split(',')
     .map((value) => value.trim())
@@ -73,7 +75,8 @@ export const renderPage = ({
     status,
     headers: {
       'Content-Type': 'text/html;charset=UTF-8',
-      'Set-Cookie': 'csrf-token=deleted; HttpOnly; Max-Age=0; Path=/; SameSite=Lax; Secure',
+      'Set-Cookie':
+        'csrf-token=deleted; HttpOnly; Max-Age=0; Path=/; SameSite=Lax; Secure',
     },
   })
 }

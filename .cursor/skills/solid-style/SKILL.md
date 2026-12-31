@@ -11,13 +11,13 @@ Solid.js is **not React**. Its fine-grained reactivity model requires different 
 
 ### Signals are functions — never destructure them
 
-Solid tracks reactive dependencies by *calling* a signal. Destructuring freezes the value at read time and breaks reactivity.
+Solid tracks reactive dependencies by _calling_ a signal. Destructuring freezes the value at read time and breaks reactivity.
 
 ```tsx
 // BAD — reactivity lost, component won't update
-const { count } = createSignal(0)  // this isn't even valid syntax
+const { count } = createSignal(0) // this isn't even valid syntax
 const [count] = createSignal(0)
-const snapshot = count  // snapshot is now a static number
+const snapshot = count // snapshot is now a static number
 
 // GOOD — call the signal inside JSX or a reactive context
 const [count, setCount] = createSignal(0)
@@ -31,7 +31,7 @@ const [name, setName] = createSignal('')
 const [items, setItems] = createSignal<Array<string>>([])
 
 // Update immutably
-setItems(prev => [...prev, 'new item'])
+setItems((prev) => [...prev, 'new item'])
 ```
 
 ### `createMemo` — derived values
@@ -65,7 +65,7 @@ Props are getter objects in Solid. Destructuring props in the component body kil
 ```tsx
 // BAD — title is frozen at first render
 const MyComponent = ({ title }: { title: string }) => {
-  const frozen = title  // no longer reactive
+  const frozen = title // no longer reactive
   return <h1>{frozen}</h1>
 }
 
@@ -108,13 +108,27 @@ const MyComponent = (props: { title: string; class?: string }) => {
 
 ```tsx
 // BAD — nested ternaries
-{status() === 'loading' ? <Spinner /> : status() === 'error' ? <Error /> : <Content />}
+{
+  status() === 'loading' ? (
+    <Spinner />
+  ) : status() === 'error' ? (
+    <Error />
+  ) : (
+    <Content />
+  )
+}
 
 // GOOD
-<Switch>
-  <Match when={status() === 'loading'}><Spinner /></Match>
-  <Match when={status() === 'error'}><Error /></Match>
-  <Match when={status() === 'success'}><Content /></Match>
+;<Switch>
+  <Match when={status() === 'loading'}>
+    <Spinner />
+  </Match>
+  <Match when={status() === 'error'}>
+    <Error />
+  </Match>
+  <Match when={status() === 'success'}>
+    <Content />
+  </Match>
 </Switch>
 ```
 
@@ -206,7 +220,12 @@ const button = cva('rounded font-medium', {
 })
 
 export const Button = (props: ButtonProps) => (
-  <button class={twMerge(button({ intent: props.intent, size: props.size }), props.class)}>
+  <button
+    class={twMerge(
+      button({ intent: props.intent, size: props.size }),
+      props.class,
+    )}
+  >
     {props.children}
   </button>
 )

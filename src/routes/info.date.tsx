@@ -31,7 +31,6 @@ function DatePage() {
 
   return (
     <InfoPageLayout icon={topic.icon} title={topic.title}>
-
       <ContentCard>
         <p class="text-lead text-foreground/70 mb-8">{topic.description}</p>
 
