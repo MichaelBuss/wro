@@ -135,7 +135,7 @@ export interface GalleryEntryEdit {
   position: ObjectPosition | null
 }
 
-// `image`, `width`/`height`/`color`, and `date` are round-tripped untouched
+// `image` and `date` are round-tripped untouched
 // — none of them are part of `GalleryEntryEdit` (the CMS-form-editable
 // subset), so if this schema didn't explicitly carry them through, saving
 // any other field via `gallery:edit` would silently drop them, and
@@ -145,17 +145,14 @@ export interface GalleryEntryEdit {
 // it was parsed, rather than being reformatted every save.
 const preserveSchema = z.object({
   image: z.string(),
-  width: z.number(),
-  height: z.number(),
-  color: z.string(),
   date: z.unknown(),
 })
 
 /**
  * Writes the editable fields back to a photo's .md file, preserving its
- * `image`/`width`/`height`/`color`/`date` and any body content, and
+ * `image`/`date` and any body content, and
  * re-emitting frontmatter in the same canonical key order `gallery:add`
- * uses (image, width, height, color, alt, description, position, date,
+ * uses (image, alt, description, position, date,
  * event, location, favorite). Optional fields left blank are
  * omitted rather than written empty — matching how a hand-authored entry
  * looks.
@@ -180,9 +177,6 @@ export function writeGalleryEntry(
 
   const frontmatter: Record<string, unknown> = {
     image: preserved.image,
-    width: preserved.width,
-    height: preserved.height,
-    color: preserved.color,
     alt,
   }
   if (description !== '') frontmatter.description = description

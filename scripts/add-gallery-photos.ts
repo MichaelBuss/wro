@@ -10,9 +10,9 @@
  * this:
  * - Optimizes it to content/gallery/{slug}.webp (scripts/optimize-images.ts)
  * - Writes a stub content/gallery/{slug}.md with blank alt text, the
- *   photo's capture date (from EXIF, falling back to file mtime), and its
- *   width/height/dominant color read straight off the optimized file
- *   (scripts/image-metadata.ts)
+ *   photo's capture date (from EXIF, falling back to file mtime).
+ *   Width, height and color are not stored: they are read from the
+ *   image at build time (scripts/gallery-image-metadata-plugin.ts)
  * - Skips (with a warning) any image whose .md entry already exists, so
  *   reruns never clobber hand-edited entries
  * - Warns if a photo's capture date doesn't match the selected --year, or
@@ -170,13 +170,10 @@ export async function addOnePhoto(
     )
   }
 
-  const { width, height, color } = await optimizeImage(inputPath, GALLERY_DIR)
+  await optimizeImage(inputPath, GALLERY_DIR)
 
   const frontmatter = {
     image: `${slug}.webp`,
-    width,
-    height,
-    color,
     alt: '',
     date: formatDateOnly(date),
     ...(event === undefined ? {} : { event }),

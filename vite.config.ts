@@ -3,6 +3,7 @@ import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/solid-start/plugin/vite'
 import { defineConfig } from 'vite'
 import solidPlugin from 'vite-plugin-solid'
+import { galleryImageMetadataPlugin } from './scripts/gallery-image-metadata-plugin'
 
 // No deploy-target plugin: `vite build` emits the client (static assets +
 // prerendered HTML) into dist/client and a fetch-style SSR handler into
@@ -13,6 +14,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
+    galleryImageMetadataPlugin(),
     tailwindcss(),
     tanstackStart({
       prerender: {

@@ -145,15 +145,8 @@ export const collectionSchemas = {
     // servable path on its own — resolved to /gallery/{filename} in
     // src/server/content.ts (served via the public/gallery symlink).
     image: z.string(),
-    // Computed straight from the file by scripts/optimize-images.ts (or
-    // backfilled by `npm run gallery:sync-dimensions` for entries added by
-    // hand through the CMS) — never hand-authored. `npm run lint` checks
-    // these still match the actual file via validate-content.ts.
-    width: z.number().int().positive(),
-    height: z.number().int().positive(),
-    color: z
-      .string()
-      .regex(/^#[0-9a-f]{6}$/, 'Must be a lowercase #rrggbb hex color'),
+    // width/height/color are not authored: they are read from the image
+    // file at build time (see scripts/gallery-image-metadata-plugin.ts).
     alt: z.string().trim().min(1, 'Alt text is required'),
     description: z.string().optional(),
     position: z.enum(OBJECT_POSITIONS).optional(),
@@ -184,3 +177,16 @@ export type CollectionName = keyof typeof collectionSchemas
 export type CollectionItem<TCollection extends CollectionName> = z.infer<
   (typeof collectionSchemas)[TCollection]
 > & { slug: string }
+
+/**
+ * Facts read from a gallery image file at build time: its size and a
+ * dominant-color swatch (`#rrggbb`). They size and tint the lightbox
+ * placeholder before the photo has loaded.
+ */
+export interface GalleryImageMetadata {
+  width: number
+  height: number
+  color: string
+}
+
+export type GalleryItem = CollectionItem<'gallery'> & GalleryImageMetadata
