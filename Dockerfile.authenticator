@@ -9,14 +9,14 @@
 # Pinned, released versions only: base image is a specific node release,
 # dependencies come from the committed package-lock.json via `npm ci`.
 
-FROM node:24.16.0-alpine3.22 AS build
+FROM node:24.24.0-alpine3.24 AS build
 WORKDIR /app
 COPY sveltia-authenticator/package.json sveltia-authenticator/package-lock.json ./
 RUN npm ci
 COPY sveltia-authenticator/src ./src
 RUN npm run build
 
-FROM node:24.16.0-alpine3.22
+FROM node:24.24.0-alpine3.24
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/dist ./dist
