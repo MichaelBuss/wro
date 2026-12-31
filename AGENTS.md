@@ -3,7 +3,7 @@
 ## Tech Stack
 
 - Solid.js (not React) with TypeScript
-- TanStack Solid Router, Query, Form, Start
+- TanStack Solid Router, Start
 - Tailwind CSS v4, Kobalte UI, CVA for variants
 - Zod for validation
 
