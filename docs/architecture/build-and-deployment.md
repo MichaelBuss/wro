@@ -15,7 +15,7 @@ relatedPlans:
   - tech-stack-and-framework
   - routing-and-data-loading
 overview: >
-  Vite 7 + TanStack Start built into a self-contained Node server image: a
+  Vite 8 + TanStack Start built into a self-contained Node server image: a
   static client (prerendered HTML included) plus a fetch-style SSR handler
   served from one node:http process, with the committed Drizzle migrations
   applied idempotently on container boot. Deployed by Coolify on the Hetzner
