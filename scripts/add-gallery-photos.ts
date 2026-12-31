@@ -36,10 +36,10 @@
 
 import { existsSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import matter from 'gray-matter'
 import { z } from 'zod'
 import { GALLERY_EVENTS } from '~/content/registry'
 import type { GalleryEvent } from '~/content/registry'
+import { stringifyFrontMatter } from '../src/lib/front-matter'
 import { optimizeImage } from './optimize-images'
 import { formatDateOnly, readPhotoDate } from './photo-date'
 
@@ -183,7 +183,7 @@ export async function addOnePhoto(
     ...(location === undefined ? {} : { location }),
   }
 
-  writeFileSync(mdPath, `${matter.stringify('', frontmatter).trimEnd()}\n`)
+  writeFileSync(mdPath, `${stringifyFrontMatter('', frontmatter).trimEnd()}\n`)
 
   return { status: 'created', mdPath, warnings }
 }

@@ -1,4 +1,3 @@
-import matter from 'gray-matter'
 import { marked } from 'marked'
 import { collectionSchemas, pageSchemas } from '~/content/registry'
 import type {
@@ -7,6 +6,7 @@ import type {
   PageContent,
   PageKey,
 } from '~/content/registry'
+import { parseFrontMatter } from '~/lib/front-matter'
 import { GlobAdapter } from './content-store'
 import type { ContentStore } from './content-store'
 
@@ -22,7 +22,7 @@ export function createContentAccessors(store: ContentStore) {
       throw new Error(`Content file not found: content/pages/${key}.md`)
     }
 
-    const { data } = matter(raw)
+    const { data } = parseFrontMatter(raw)
 
     return pageSchemas[key].parse(data)
   }
@@ -57,7 +57,7 @@ export function createContentAccessors(store: ContentStore) {
         return []
       }
 
-      const { data } = matter(raw)
+      const { data } = parseFrontMatter(raw)
       const parsed = collectionSchemas.gallery.parse(data)
 
       return [{ ...parsed, image: resolveGalleryImageUrl(parsed.image), slug }]
@@ -71,7 +71,7 @@ export function createContentAccessors(store: ContentStore) {
       return null
     }
 
-    const { data, content } = matter(raw)
+    const { data, content } = parseFrontMatter(raw)
     const parsed = collectionSchemas.gallery.parse(data)
 
     return {
@@ -102,7 +102,7 @@ export function createContentAccessors(store: ContentStore) {
         return []
       }
 
-      const { data } = matter(raw)
+      const { data } = parseFrontMatter(raw)
       const parsed = schema.parse(data)
 
       return [{ ...parsed, slug }]
@@ -120,7 +120,7 @@ export function createContentAccessors(store: ContentStore) {
       return null
     }
 
-    const { data, content } = matter(raw)
+    const { data, content } = parseFrontMatter(raw)
     const parsed = collectionSchemas[collection].parse(data)
 
     return {

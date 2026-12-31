@@ -15,9 +15,9 @@
 
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import matter from 'gray-matter'
 import { z } from 'zod'
 import { collectionSchemas } from '~/content/registry'
+import { parseFrontMatter, stringifyFrontMatter } from '../src/lib/front-matter'
 import { readImageMetadata } from './image-metadata'
 
 const GALLERY_DIR = 'content/gallery'
@@ -42,7 +42,7 @@ async function main() {
 
   for (const file of files) {
     const mdPath = join(GALLERY_DIR, file)
-    const { data, content } = matter(readFileSync(mdPath, 'utf-8'))
+    const { data, content } = parseFrontMatter(readFileSync(mdPath, 'utf-8'))
 
     const parsed = legacyGallerySchema.safeParse(data)
     if (!parsed.success) {
@@ -82,7 +82,10 @@ async function main() {
     if (entry.favorite) frontmatter.favorite = true
 
     const body = content.trim() === '' ? '' : content
-    writeFileSync(mdPath, `${matter.stringify(body, frontmatter).trimEnd()}\n`)
+    writeFileSync(
+      mdPath,
+      `${stringifyFrontMatter(body, frontmatter).trimEnd()}\n`,
+    )
 
     console.log(`${file}: synced (${width}×${height}, ${color})`)
     synced += 1
