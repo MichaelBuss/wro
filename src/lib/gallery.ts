@@ -1,5 +1,5 @@
 import { GALLERY_EVENTS } from '~/content/registry'
-import type { CollectionItem, GalleryEvent } from '~/content/registry'
+import type { GalleryEvent, GalleryItem } from '~/content/registry'
 
 export const EVENT_LABELS: Record<GalleryEvent, string> = {
   'Danish Final': 'Dansk finale',
@@ -43,7 +43,7 @@ export function getEventTransitionName(
   return `event-${year}-${eventSlug}`
 }
 
-export type GalleryPhoto = CollectionItem<'gallery'>
+export type GalleryPhoto = GalleryItem
 
 /**
  * Which set of photos the lightbox pages through — and, in turn, which route
@@ -52,8 +52,7 @@ export type GalleryPhoto = CollectionItem<'gallery'>
  * (`/gallery/favorites/$slug`) is its own album with its own permalink.
  */
 export type LightboxAlbum =
-  | { kind: 'year'; year: string }
-  | { kind: 'favorites' }
+  { kind: 'year'; year: string } | { kind: 'favorites' }
 
 /**
  * The route target (for both `<Link>` and imperative `navigate`) of a single

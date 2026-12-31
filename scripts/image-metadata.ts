@@ -1,10 +1,8 @@
 /**
  * Shared sharp helper for reading a gallery photo's width/height and a
- * placeholder color straight off the file — the single source of truth for
- * scripts/optimize-images.ts (computed once, at import time),
- * scripts/sync-gallery-dimensions.ts (recomputed for backfills/repairs), and
- * scripts/validate-content.ts (recomputed to check frontmatter hasn't
- * drifted from the actual file).
+ * placeholder color straight off the file. Used at build time by
+ * scripts/gallery-image-metadata-plugin.ts, and by scripts/validate-content.ts
+ * for the size check.
  */
 
 import sharp from 'sharp'

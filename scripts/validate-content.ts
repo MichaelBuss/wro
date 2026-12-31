@@ -9,8 +9,7 @@
  * - All frontmatter validates against its Zod schema
  * - Every gallery photo's image exists in content/gallery/, and every
  *   image in that directory is referenced by exactly one photo (no
- *   orphans, no duplicates), at the right format/size, with frontmatter's
- *   width/height/color still matching the actual file
+ *   orphans, no duplicates), at the right format and size
  * - Every photo sharing a (year, event) records the same edition location,
  *   so the group heading can read it off any one of them without ambiguity
  *
@@ -214,9 +213,6 @@ console.log('Validating gallery images...')
 interface GalleryImageRef {
   file: string
   imageFilename: string
-  declaredWidth: number
-  declaredHeight: number
-  declaredColor: string
 }
 
 // Also collected here for section 4 below: each photo's (year, event) key
@@ -265,9 +261,6 @@ if (existsSync(GALLERY_DIR)) {
     imageRefs.push({
       file,
       imageFilename,
-      declaredWidth: result.data.width,
-      declaredHeight: result.data.height,
-      declaredColor: result.data.color,
     })
   }
 
@@ -306,24 +299,6 @@ if (existsSync(GALLERY_DIR)) {
       error(
         'oversized-image',
         `content/gallery/${imageFile} is ${metadata.width}x${metadata.height}px, exceeds the ${IMAGE_MAX_PX}px max — run npm run images:optimize to resize it`,
-      )
-    }
-
-    // The lightbox swipe gesture uses the frontmatter's width/height/color
-    // to render a same-shaped, same-tinted placeholder before the actual
-    // photo bytes have loaded — so if it's ever out of sync with the real
-    // file (a hand-replaced image, an entry added by hand through the CMS
-    // without these fields, ...), that placeholder would look wrong.
-    const ref = refsByImage.get(imageFile)?.[0]
-    if (
-      ref &&
-      (ref.declaredWidth !== metadata.width ||
-        ref.declaredHeight !== metadata.height ||
-        ref.declaredColor !== metadata.color)
-    ) {
-      error(
-        'image-metadata-mismatch',
-        `content/gallery/${ref.file} declares width=${ref.declaredWidth} height=${ref.declaredHeight} color=${ref.declaredColor}, but content/gallery/${imageFile} is actually ${metadata.width}x${metadata.height} ${metadata.color} — run npm run gallery:sync-dimensions to fix`,
       )
     }
   }

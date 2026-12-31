@@ -1,8 +1,12 @@
 import { marked } from 'marked'
+import { galleryImageMetadata } from 'virtual:gallery-image-metadata'
+import type { z } from 'zod'
 import { collectionSchemas, pageSchemas } from '~/content/registry'
 import type {
   CollectionItem,
   CollectionName,
+  GalleryImageMetadata,
+  GalleryItem,
   PageContent,
   PageKey,
 } from '~/content/registry'
@@ -14,7 +18,10 @@ import type { ContentStore } from './content-store'
 // Core accessor factory — accepts any ContentStore (injectable for tests)
 // ---------------------------------------------------------------------------
 
-export function createContentAccessors(store: ContentStore) {
+export function createContentAccessors(
+  store: ContentStore,
+  imageMetadata: Readonly<Record<string, GalleryImageMetadata>>,
+) {
   function getPageContent(key: PageKey) {
     const raw = store.getRaw(`pages/${key}.md`)
 
@@ -47,7 +54,34 @@ export function createContentAccessors(store: ContentStore) {
     return `/gallery/${filename}`
   }
 
-  function getGalleryItems(): Array<CollectionItem<'gallery'>> {
+  /**
+   * Looks up the build-time facts (size, dominant color) for a gallery
+   * image. A missing entry means the .md points at a file that is not in
+   * content/gallery/ — fail loudly rather than render a broken lightbox.
+   */
+  function getImageMetadata(filename: string): GalleryImageMetadata {
+    if (!Object.hasOwn(imageMetadata, filename)) {
+      throw new Error(
+        `Gallery image not found: content/gallery/${filename} (no width/height/color could be read)`,
+      )
+    }
+
+    return imageMetadata[filename]
+  }
+
+  function toGalleryItem(
+    parsed: z.infer<typeof collectionSchemas.gallery>,
+    slug: string,
+  ): GalleryItem {
+    return {
+      ...parsed,
+      ...getImageMetadata(parsed.image),
+      image: resolveGalleryImageUrl(parsed.image),
+      slug,
+    }
+  }
+
+  function getGalleryItems(): Array<GalleryItem> {
     const slugs = store.listSlugs('gallery')
 
     return slugs.flatMap((slug) => {
@@ -60,7 +94,7 @@ export function createContentAccessors(store: ContentStore) {
       const { data } = parseFrontMatter(raw)
       const parsed = collectionSchemas.gallery.parse(data)
 
-      return [{ ...parsed, image: resolveGalleryImageUrl(parsed.image), slug }]
+      return [toGalleryItem(parsed, slug)]
     })
   }
 
@@ -75,9 +109,7 @@ export function createContentAccessors(store: ContentStore) {
     const parsed = collectionSchemas.gallery.parse(data)
 
     return {
-      ...parsed,
-      image: resolveGalleryImageUrl(parsed.image),
-      slug,
+      ...toGalleryItem(parsed, slug),
       content: marked(content, { async: false }),
     }
   }
@@ -147,7 +179,7 @@ const prodStore = new GlobAdapter(
   }),
 )
 
-const prodAccessors = createContentAccessors(prodStore)
+const prodAccessors = createContentAccessors(prodStore, galleryImageMetadata)
 
 // ---------------------------------------------------------------------------
 // Module-level exports with overloads for narrowed return types.
@@ -167,9 +199,7 @@ export function getPageContent(key: PageKey) {
 export function getCollectionItems(
   collection: 'blog',
 ): Array<CollectionItem<'blog'>>
-export function getCollectionItems(
-  collection: 'gallery',
-): Array<CollectionItem<'gallery'>>
+export function getCollectionItems(collection: 'gallery'): Array<GalleryItem>
 export function getCollectionItems(
   collection: 'quotes',
 ): Array<CollectionItem<'quotes'>>
@@ -187,7 +217,7 @@ export function getCollectionItem(
 export function getCollectionItem(
   collection: 'gallery',
   slug: string,
-): (CollectionItem<'gallery'> & { content: string }) | null
+): (GalleryItem & { content: string }) | null
 export function getCollectionItem(
   collection: 'quotes',
   slug: string,
