@@ -55,7 +55,7 @@ docker run --rm -p 8080:8080 \
   wro-sveltia-authenticator
 ```
 
-The base image (`node:24.16.0-alpine3.22`) and the dev dependencies
+The base image (`node:24.24.0-alpine3.24`) and the dev dependencies
 (`typescript`, `@types/node` in `package-lock.json`) are pinned; the runtime
 image ships only the compiled `dist/` and has zero npm runtime dependencies.
 
