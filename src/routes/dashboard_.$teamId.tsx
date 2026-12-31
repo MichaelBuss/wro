@@ -41,6 +41,9 @@ export const Route = createFileRoute('/dashboard_/$teamId')({
     return { details, categories }
   },
   component: TeamDetailPage,
+  // The form signals below are seeded once from loader data. Remount per team
+  // so moving between two teams (back/forward) never shows the old team's values.
+  remountDeps: ({ params }) => params.teamId,
 })
 
 function TeamDetailPage() {
