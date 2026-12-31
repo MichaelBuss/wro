@@ -15,7 +15,6 @@ import { HydrationScript } from 'solid-js/web'
 import Header from '../components/Header'
 import { SiteFooter } from '../components/layout'
 import { Heading, Lead } from '../components/ui'
-import TanStackQueryProvider from '../integrations/tanstack-query/provider.tsx'
 import styleCss from '../styles.css?url'
 
 export const Route = createRootRouteWithContext()({
@@ -93,12 +92,10 @@ function RootComponent() {
       </head>
       <body>
         <Suspense fallback={null}>
-          <TanStackQueryProvider>
-            <Header />
-            <Outlet />
-            <SiteFooter />
-            {import.meta.env.DEV && <TanStackRouterDevtools />}
-          </TanStackQueryProvider>
+          <Header />
+          <Outlet />
+          <SiteFooter />
+          {import.meta.env.DEV && <TanStackRouterDevtools />}
         </Suspense>
         <Scripts />
       </body>

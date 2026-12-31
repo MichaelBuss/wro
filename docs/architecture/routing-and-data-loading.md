@@ -14,8 +14,8 @@ relatedPlans:
   - cms-content-layer
 overview: >
   File-based routing via TanStack Solid Router with route loaders calling
-  createServerFn handlers as the primary data loading pattern. TanStack Query
-  is available but the data loading strategy is still evolving.
+  createServerFn handlers as the data loading pattern. TanStack Query was
+  removed because it was unused.
 ---
 
 # Routing & Data Loading
@@ -39,7 +39,7 @@ The site has a mix of content types: static informational pages, a blog with dyn
 
 ## Decision
 
-Use **TanStack Solid Router** with file-based routing. Load data through **route loaders** that call `createServerFn` handlers. TanStack Query is installed and available but not yet the primary data loading mechanism.
+Use **TanStack Solid Router** with file-based routing. Load data through **route loaders** that call `createServerFn` handlers. TanStack Query is not installed.
 
 ## Route Structure
 
@@ -83,14 +83,7 @@ This keeps server-only concerns (file system access, parsing) out of components 
 
 ## TanStack Query's Role
 
-TanStack Query is installed and the provider wraps the app in `__root.tsx`, but it is not yet used for production content loading.
-
-The strategy is **still evolving**. Possible future directions:
-
-- **Loaders stay primary** for page-level content that maps to routes
-- **Query picks up** interactive features: search, filtering, real-time data, or any client-initiated fetches that benefit from caching, deduplication, and background refetching
-
-No firm architectural boundary has been drawn yet between "loader data" and "query data."
+TanStack Query was removed because nothing used it. Loaders fetch all data. If interactive features (search, live data) need caching later, add it back then.
 
 ## Prerendering
 
