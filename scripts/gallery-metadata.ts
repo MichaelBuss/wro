@@ -15,10 +15,10 @@
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import matter from 'gray-matter'
 import { z } from 'zod'
 import { GALLERY_EVENTS, OBJECT_POSITIONS } from '~/content/registry'
 import type { GalleryEvent, ObjectPosition } from '~/content/registry'
+import { parseFrontMatter, stringifyFrontMatter } from '../src/lib/front-matter'
 
 export const GALLERY_DIR = 'content/gallery'
 
@@ -50,7 +50,7 @@ export interface GalleryEntry {
 
 function toEntry(slug: string): GalleryEntry {
   const mdPath = join(GALLERY_DIR, `${slug}.md`)
-  const { data } = matter(readFileSync(mdPath, 'utf-8'))
+  const { data } = parseFrontMatter(readFileSync(mdPath, 'utf-8'))
   const parsed = rawEntrySchema.parse(data)
   const imagePath =
     parsed.image === undefined ? undefined : join(GALLERY_DIR, parsed.image)
@@ -142,7 +142,7 @@ export interface GalleryEntryEdit {
 // npm run lint's width/height/color check would start failing. `date` is
 // read as `unknown` (not coerced) so its on-disk form — a quoted
 // 'YYYY-MM-DD' string or a bare YAML timestamp — is re-emitted exactly as
-// gray-matter parsed it, rather than being reformatted every save.
+// it was parsed, rather than being reformatted every save.
 const preserveSchema = z.object({
   image: z.string(),
   width: z.number(),
@@ -171,7 +171,7 @@ export function writeGalleryEntry(
     throw new Error(`No gallery entry at ${mdPath}`)
   }
 
-  const { data, content } = matter(readFileSync(mdPath, 'utf-8'))
+  const { data, content } = parseFrontMatter(readFileSync(mdPath, 'utf-8'))
   const preserved = preserveSchema.parse(data)
 
   const alt = edit.alt.trim()
@@ -193,7 +193,10 @@ export function writeGalleryEntry(
   if (edit.favorite) frontmatter.favorite = true
 
   const body = content.trim() === '' ? '' : content
-  writeFileSync(mdPath, `${matter.stringify(body, frontmatter).trimEnd()}\n`)
+  writeFileSync(
+    mdPath,
+    `${stringifyFrontMatter(body, frontmatter).trimEnd()}\n`,
+  )
 
   return classifyEntry(toEntry(slug))
 }

@@ -19,8 +19,8 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join } from 'node:path'
-import matter from 'gray-matter'
 import { collectionSchemas, pageSchemas } from '../src/content/registry'
+import { parseFrontMatter } from '../src/lib/front-matter'
 import { objectKeys } from '../src/lib/utils'
 import { readImageMetadata } from './image-metadata'
 import { IMAGE_MAX_PX } from './image-settings'
@@ -131,7 +131,7 @@ for (const key of registeredPages) {
   }
 
   const fileContent = readFileSync(filePath, 'utf-8')
-  const { data } = matter(fileContent)
+  const { data } = parseFrontMatter(fileContent)
   const schema = pageSchemas[key]
   const result = schema.safeParse(data)
 
@@ -184,7 +184,7 @@ for (const collection of registeredCollections) {
   for (const file of files) {
     const filePath = join(collectionDir, file)
     const fileContent = readFileSync(filePath, 'utf-8')
-    const { data } = matter(fileContent)
+    const { data } = parseFrontMatter(fileContent)
     const result = schema.safeParse(data)
 
     if (!result.success) {
@@ -236,7 +236,7 @@ if (existsSync(GALLERY_DIR)) {
 
   for (const file of galleryFiles) {
     const filePath = join(GALLERY_DIR, file)
-    const { data } = matter(readFileSync(filePath, 'utf-8'))
+    const { data } = parseFrontMatter(readFileSync(filePath, 'utf-8'))
     const result = collectionSchemas.gallery.safeParse(data)
 
     // Schema errors are already reported in section 2 above.
