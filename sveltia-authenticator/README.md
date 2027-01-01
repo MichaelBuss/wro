@@ -17,14 +17,14 @@ hands it to the CMS popup via `postMessage`. `/oauth/authorize` and
 
 ## Environment variables
 
-| Variable | Required | Meaning |
-| --- | --- | --- |
-| `GITHUB_CLIENT_ID` | yes | Client ID of the GitHub OAuth App used by the CMS ("Sign in with GitHub"). |
-| `GITHUB_CLIENT_SECRET` | yes | Client secret of that OAuth App. Provision as a Coolify secret — never commit it. |
-| `ALLOWED_DOMAINS` | recommended | Comma-separated hostnames allowed to receive the token (wildcards OK, e.g. `wro-denmark.dk,*.wro-denmark.dk`). When set, the gateway only hands a token to popups opened by these hosts, and `/auth` rejects other `site_id`s. Leave unset to allow any origin (not recommended in production). |
-| `GITHUB_ORIGIN` | no (default `https://github.com`) | Scheme + host of GitHub's OAuth endpoints. Point elsewhere only for GitHub Enterprise Server testing. |
-| `PORT` | no (default `8080`) | TCP port the server listens on. |
-| `HOST` | no (default `0.0.0.0`) | Interface the server binds to. |
+| Variable               | Required                          | Meaning                                                                                                                                                                                                                                                                                         |
+| ---------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_CLIENT_ID`     | yes                               | Client ID of the GitHub OAuth App used by the CMS ("Sign in with GitHub").                                                                                                                                                                                                                      |
+| `GITHUB_CLIENT_SECRET` | yes                               | Client secret of that OAuth App. Provision as a Coolify secret — never commit it.                                                                                                                                                                                                               |
+| `ALLOWED_DOMAINS`      | recommended                       | Comma-separated hostnames allowed to receive the token (wildcards OK, e.g. `wro-denmark.dk,*.wro-denmark.dk`). When set, the gateway only hands a token to popups opened by these hosts, and `/auth` rejects other `site_id`s. Leave unset to allow any origin (not recommended in production). |
+| `GITHUB_ORIGIN`        | no (default `https://github.com`) | Scheme + host of GitHub's OAuth endpoints. Point elsewhere only for GitHub Enterprise Server testing.                                                                                                                                                                                           |
+| `PORT`                 | no (default `8080`)               | TCP port the server listens on.                                                                                                                                                                                                                                                                 |
+| `HOST`                 | no (default `0.0.0.0`)            | Interface the server binds to.                                                                                                                                                                                                                                                                  |
 
 ### GitHub OAuth App setup
 

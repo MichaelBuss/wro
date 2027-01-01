@@ -41,7 +41,14 @@ const DEFAULT_HOST = '0.0.0.0'
 const GZIP_MIN_BYTES = 1024
 
 /** Hop-by-hop headers that must not cross the Node-to-fetch boundary. */
-const HOP_BY_HOP_HEADERS = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'te'])
+const HOP_BY_HOP_HEADERS = new Set([
+  'connection',
+  'keep-alive',
+  'transfer-encoding',
+  'upgrade',
+  'trailer',
+  'te',
+])
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -75,7 +82,13 @@ const MIME_TYPES = {
   '.pdf': 'application/pdf',
 }
 
-const COMPRESSIBLE_PREFIXES = ['text/', 'application/javascript', 'application/json', 'application/xml', 'image/svg+xml']
+const COMPRESSIBLE_PREFIXES = [
+  'text/',
+  'application/javascript',
+  'application/json',
+  'application/xml',
+  'image/svg+xml',
+]
 
 /**
  * Ordered filesystem candidates for a request pathname inside `clientRoot`:
@@ -116,7 +129,12 @@ function isCompressible(contentType) {
 }
 
 function acceptsGzip(acceptEncoding) {
-  return typeof acceptEncoding === 'string' && acceptEncoding.split(',').some((part) => part.trim().split(';')[0] === 'gzip')
+  return (
+    typeof acceptEncoding === 'string' &&
+    acceptEncoding
+      .split(',')
+      .some((part) => part.trim().split(';')[0] === 'gzip')
+  )
 }
 
 function etagFor(stats) {
@@ -130,7 +148,8 @@ function etagFor(stats) {
  */
 export function adminRedirectLocation(pathname) {
   if (pathname === '/admin') return '/cms'
-  if (pathname.startsWith('/admin/')) return `/cms${pathname.slice('/admin'.length)}`
+  if (pathname.startsWith('/admin/'))
+    return `/cms${pathname.slice('/admin'.length)}`
   return undefined
 }
 
@@ -144,7 +163,8 @@ async function serveStatic(clientRoot, req, res) {
   const file = await findStaticFile(clientRoot, url.pathname)
   if (!file) return false
 
-  const contentType = MIME_TYPES[extname(file.path).toLowerCase()] ?? 'application/octet-stream'
+  const contentType =
+    MIME_TYPES[extname(file.path).toLowerCase()] ?? 'application/octet-stream'
   const etag = etagFor(file.stats)
   if (req.headers['if-none-match'] === etag) {
     res.writeHead(304, { ETag: etag, Vary: 'Accept-Encoding' })
@@ -189,9 +209,15 @@ async function serveStatic(clientRoot, req, res) {
  */
 export function createFetchRequest(req, defaultPort) {
   const forwardedProto = req.headers['x-forwarded-proto']
-  const proto = typeof forwardedProto === 'string' ? forwardedProto.split(',')[0].trim() : ''
+  const proto =
+    typeof forwardedProto === 'string'
+      ? forwardedProto.split(',')[0].trim()
+      : ''
   const protocol = proto === 'https' ? 'https' : 'http'
-  const host = typeof req.headers.host === 'string' && req.headers.host.length > 0 ? req.headers.host : `localhost:${defaultPort}`
+  const host =
+    typeof req.headers.host === 'string' && req.headers.host.length > 0
+      ? req.headers.host
+      : `localhost:${defaultPort}`
 
   const headers = new Headers()
   for (const [name, value] of Object.entries(req.headers)) {
@@ -226,7 +252,8 @@ async function sendFetchResponse(fetchResponse, req, res) {
 
   if (req.method === 'HEAD' || !fetchResponse.body) {
     res.end()
-    if (fetchResponse.body) await fetchResponse.body.cancel().catch(() => undefined)
+    if (fetchResponse.body)
+      await fetchResponse.body.cancel().catch(() => undefined)
     return
   }
   await pipeline(Readable.fromWeb(fetchResponse.body), res)
@@ -263,14 +290,22 @@ function redirectLegacyAdmin(req, res) {
  * export (`{ fetch }`). Resolves with the `node:http` server once it is
  * listening, so callers (and tests) can close it.
  */
-export function startProductionServer({ clientRoot = CLIENT_ROOT, handler, log = console } = {}) {
+export function startProductionServer({
+  clientRoot = CLIENT_ROOT,
+  handler,
+  log = console,
+} = {}) {
   const port = parsePort(process.env.PORT) ?? DEFAULT_PORT
   const host = process.env.HOST || DEFAULT_HOST
 
   const server = createServer(async (req, res) => {
     try {
       if (redirectLegacyAdmin(req, res)) return
-      if ((req.method === 'GET' || req.method === 'HEAD') && (await serveStatic(clientRoot, req, res))) return
+      if (
+        (req.method === 'GET' || req.method === 'HEAD') &&
+        (await serveStatic(clientRoot, req, res))
+      )
+        return
       const fetchResponse = await handler.fetch(createFetchRequest(req, port))
       await sendFetchResponse(fetchResponse, req, res)
     } catch (error) {
@@ -303,7 +338,8 @@ export function startProductionServer({ clientRoot = CLIENT_ROOT, handler, log =
 export function parsePort(raw) {
   if (typeof raw !== 'string' || raw.trim() === '') return undefined
   const parsed = Number(raw)
-  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65_535) return undefined
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65_535)
+    return undefined
   return parsed
 }
 
@@ -311,7 +347,9 @@ const MODULE_DIR = dirname(fileURLToPath(import.meta.url))
 const CLIENT_ROOT = resolve(MODULE_DIR, '../../dist/client')
 const SERVER_ENTRY_PATH = resolve(MODULE_DIR, '../../dist/server/server.js')
 
-const isMainModule = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+const isMainModule =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 if (isMainModule) {
   const { applyMigrations } = await import('./db/migrate.mjs')
   try {
@@ -324,7 +362,9 @@ if (isMainModule) {
   const handlerModule = await import(pathToFileURL(SERVER_ENTRY_PATH).href)
   const handler = handlerModule.default
   if (typeof handler?.fetch !== 'function') {
-    console.error(`[production-server] ${SERVER_ENTRY_PATH} has no fetch-style default export — run \`npm run build\` first.`)
+    console.error(
+      `[production-server] ${SERVER_ENTRY_PATH} has no fetch-style default export — run \`npm run build\` first.`,
+    )
     process.exit(1)
   }
   await startProductionServer({ handler })

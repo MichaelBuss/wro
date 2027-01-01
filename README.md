@@ -54,14 +54,14 @@ The app runs at <http://localhost:3000>.
 
 ## Environment Variables
 
-| Variable | Required | Description |
-|---|---|---|
-| `DATABASE_URL` | Yes | Postgres connection string |
-| `BETTER_AUTH_SECRET` | Yes (prod) | Secret used by Better Auth to sign sessions. Generate with `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | No | Public origin the app runs on (default: `http://localhost:3000`) |
-| `PASSKEY_RP_ID` | No | WebAuthn relying-party id — host only, no protocol or port (default: `localhost`) |
-| `ORGANIZER_EMAIL_ALLOWLIST` | No | Comma-separated emails auto-granted the organizer role on first signup |
-| `ORGANIZER_SETUP_SECRET` | For organizer signup | At least 16 characters. An allowlisted email can only sign up with it |
+| Variable                    | Required             | Description                                                                          |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------------------ |
+| `DATABASE_URL`              | Yes                  | Postgres connection string                                                           |
+| `BETTER_AUTH_SECRET`        | Yes (prod)           | Secret used by Better Auth to sign sessions. Generate with `openssl rand -base64 32` |
+| `BETTER_AUTH_URL`           | No                   | Public origin the app runs on (default: `http://localhost:3000`)                     |
+| `PASSKEY_RP_ID`             | No                   | WebAuthn relying-party id — host only, no protocol or port (default: `localhost`)    |
+| `ORGANIZER_EMAIL_ALLOWLIST` | No                   | Comma-separated emails auto-granted the organizer role on first signup               |
+| `ORGANIZER_SETUP_SECRET`    | For organizer signup | At least 16 characters. An allowlisted email can only sign up with it                |
 
 ## Bootstrapping an Organizer
 
@@ -86,19 +86,19 @@ rationale behind the passkey-only auth and env-allowlist approach.
 
 ## Scripts
 
-| Script | Description |
-|---|---|
-| `npm run setup` | First-time setup: start Postgres + run migrations |
-| `npm run dev` | Start dev server on port 3000 |
-| `npm run build` | Production build |
-| `npm run typecheck` | Type-check with tsgo |
-| `npm run lint` | ESLint + content validation |
-| `npm run format` | Prettier |
-| `npm test` | Run Vitest test suite |
-| `npm run db:generate` | Generate Drizzle migration files from schema changes |
-| `npm run db:migrate` | Apply pending migrations |
-| `npm run db:push` | Push schema directly (dev only) |
-| `npm run images:optimize` | Optimise images to WebP for `public/uploads/` |
+| Script                    | Description                                          |
+| ------------------------- | ---------------------------------------------------- |
+| `npm run setup`           | First-time setup: start Postgres + run migrations    |
+| `npm run dev`             | Start dev server on port 3000                        |
+| `npm run build`           | Production build                                     |
+| `npm run typecheck`       | Type-check with tsgo                                 |
+| `npm run lint`            | ESLint + content validation                          |
+| `npm run format`          | Prettier                                             |
+| `npm test`                | Run Vitest test suite                                |
+| `npm run db:generate`     | Generate Drizzle migration files from schema changes |
+| `npm run db:migrate`      | Apply pending migrations                             |
+| `npm run db:push`         | Push schema directly (dev only)                      |
+| `npm run images:optimize` | Optimise images to WebP for `public/uploads/`        |
 
 ## Architecture
 

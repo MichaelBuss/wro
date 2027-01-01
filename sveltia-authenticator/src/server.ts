@@ -6,7 +6,10 @@ import type { Env } from './auth-flow.js'
 const AUTH_PATHS: Array<string> = ['/auth', '/oauth/authorize']
 const CALLBACK_PATHS: Array<string> = ['/callback', '/oauth/redirect']
 
-export const handle = (request: Request, env: Env): Promise<Response> | Response => {
+export const handle = (
+  request: Request,
+  env: Env,
+): Promise<Response> | Response => {
   const { pathname } = new URL(request.url)
 
   if (request.method === 'GET' && AUTH_PATHS.includes(pathname)) {
@@ -43,7 +46,10 @@ const toRequest = (incoming: IncomingMessage): Request | undefined => {
   })
 }
 
-const sendResponse = async (response: Response, outgoing: ServerResponse): Promise<void> => {
+const sendResponse = async (
+  response: Response,
+  outgoing: ServerResponse,
+): Promise<void> => {
   outgoing.statusCode = response.status
   response.headers.forEach((value, key) => outgoing.setHeader(key, value))
   outgoing.end(await response.text())

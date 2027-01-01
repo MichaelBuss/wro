@@ -1,6 +1,5 @@
 export type LoginAccess =
-  | { type: 'allow' }
-  | { type: 'redirect'; to: '/dashboard' }
+  { type: 'allow' } | { type: 'redirect'; to: '/dashboard' }
 
 /**
  * Pure guard for the login page: an already-authenticated user has no

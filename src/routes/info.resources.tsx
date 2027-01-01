@@ -103,7 +103,6 @@ function ResourcesPage() {
 
   return (
     <InfoPageLayout icon={topic.icon} title={topic.title}>
-
       <p class="text-lead text-foreground/70 mb-10">{topic.description}</p>
 
       <div class="space-y-8">

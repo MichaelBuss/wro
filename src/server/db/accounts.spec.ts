@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   consumeRecoveryLink,
   createAccount,
@@ -14,6 +14,9 @@ import {
 import { participant, passkey, team, teamMembership, user } from './schema'
 import { addParticipant, createTeam } from './teams'
 import { createTestDb } from './testing'
+
+// Each test boots an in-memory PGlite, which is slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000 })
 
 // ---------------------------------------------------------------------------
 // GDPR: coach data export

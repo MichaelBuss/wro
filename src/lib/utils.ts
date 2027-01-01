@@ -25,9 +25,11 @@ export type DistributiveOmit<
   TOriginal,
   TKeysToExclude extends keyof TOriginal,
 > = {
-  [TResult in keyof TOriginal as TResult extends TKeysToExclude
-    ? never
-    : TResult]: TOriginal[TResult]
+  [
+    TResult in keyof TOriginal as TResult extends TKeysToExclude
+      ? never
+      : TResult
+  ]: TOriginal[TResult]
 }
 
 /* -------------------------------------------------------------------------- */

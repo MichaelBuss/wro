@@ -21,7 +21,9 @@ const MIGRATIONS_FOLDER = resolve(MODULE_DIR, '../../../drizzle')
 export function resolveDatabaseUrl(env = process.env) {
   const url = env.DATABASE_URL
   if (typeof url !== 'string' || url.trim() === '') {
-    throw new Error('[migrate] DATABASE_URL is not set — pass the Postgres connection string as an environment variable.')
+    throw new Error(
+      '[migrate] DATABASE_URL is not set — pass the Postgres connection string as an environment variable.',
+    )
   }
   return url
 }
@@ -31,7 +33,11 @@ export function resolveDatabaseUrl(env = process.env) {
  * at `databaseUrl`. Uses one short-lived connection and returns once the
  * schema is up to date — safe to run on every boot.
  */
-export async function applyMigrations({ databaseUrl = process.env.DATABASE_URL, migrationsFolder = MIGRATIONS_FOLDER, log = console } = {}) {
+export async function applyMigrations({
+  databaseUrl = process.env.DATABASE_URL,
+  migrationsFolder = MIGRATIONS_FOLDER,
+  log = console,
+} = {}) {
   const url = resolveDatabaseUrl({ DATABASE_URL: databaseUrl })
 
   const [{ default: postgres }, { drizzle }, { migrate }] = await Promise.all([

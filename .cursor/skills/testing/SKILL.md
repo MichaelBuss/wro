@@ -52,7 +52,7 @@ it('increments the counter when the button is clicked')
 
 **Test behaviour, not implementation.**
 
-- Test what the code *does* from the outside — inputs, outputs, side effects.
+- Test what the code _does_ from the outside — inputs, outputs, side effects.
 - Don't test how it does it internally (which functions are called, which branches are taken).
 
 ```ts
@@ -81,7 +81,7 @@ expect(screen.getByRole('button', { name: 'Submit' })).toBeInTheDocument()
 
 ### No asserting that mocks were called (without reason)
 
-Only assert mock call counts/arguments when the *number of calls* or *exact arguments* is the observable behaviour being tested. Testing that a mock was called at all is usually a sign you're testing implementation.
+Only assert mock call counts/arguments when the _number of calls_ or _exact arguments_ is the observable behaviour being tested. Testing that a mock was called at all is usually a sign you're testing implementation.
 
 ```ts
 // BAD — tests implementation

@@ -39,13 +39,13 @@ authenticated area: coaches log in to manage their Teams, organizers log in to
 confirm registrations. This is a first-time auth build by a solo developer, so
 the overriding goals are **minimal footgun surface** and **no vendor lock-in**
 (the site is moving to self-hosted EU hosting — see
-  [Data Persistence](data-persistence.md) and
-  [ADR 0001](../adr/0001-hetzner-vps-coolify.md)).
+[Data Persistence](data-persistence.md) and
+[ADR 0001](../adr/0001-hetzner-vps-coolify.md)).
 
 ## Decision
 
 Use **[Better Auth](https://www.better-auth.com/)** with its **passkey
-(WebAuthn) plugin** as the *only* login mechanism, via the native Solid /
+(WebAuthn) plugin** as the _only_ login mechanism, via the native Solid /
 TanStack Start integration (`better-auth/tanstack-start/solid`). Better Auth
 stores its user/session tables in **our own Postgres**, so identity is not tied
 to any third-party auth vendor.
@@ -79,7 +79,7 @@ because:
   coach's email on file and use their own inbox.
 - **Recovery** is manual (next section).
 
-The recovery mechanism is designed generically so it *could* be auto-emailed
+The recovery mechanism is designed generically so it _could_ be auto-emailed
 later with minimal change, without redesign.
 
 ## Account Recovery

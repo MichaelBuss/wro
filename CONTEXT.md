@@ -14,7 +14,7 @@ adult who signs a team up. An Account is the unit of authentication (it owns the
 credentials and receives password resets), not the Team itself.
 
 - An Account can manage **one or more** Teams.
-- Students are **not** Accounts; they are described *within* a Team's data but do
+- Students are **not** Accounts; they are described _within_ a Team's data but do
   not log in.
 
 ### Team
@@ -40,7 +40,7 @@ a submission is a request, not a guarantee. The canonical states are:
 - **Waitlisted** — valid but over capacity; may be promoted to Confirmed later.
 - **Withdrawn** — pulled out (by the Account or organizer) after submitting.
 
-"Membership" is **not** used — a Team has a *registration status*, not a
+"Membership" is **not** used — a Team has a _registration status_, not a
 membership. There is no ongoing/paid subscription concept.
 
 ### Payment Status
@@ -52,7 +52,7 @@ organizers, **not collected online** through this system.
 ### Organizer
 
 A person who reviews and confirms registrations and manages the competition.
-Distinct from a coach Account: organizers see and act on *all* Teams, whereas a
+Distinct from a coach Account: organizers see and act on _all_ Teams, whereas a
 coach Account only sees the Teams it manages.
 
 ### Event

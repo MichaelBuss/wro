@@ -9,8 +9,7 @@ export interface AuthUser {
 }
 
 export type DashboardAccess =
-  | { type: 'allow'; user: AuthUser }
-  | { type: 'redirect'; to: '/login' }
+  { type: 'allow'; user: AuthUser } | { type: 'redirect'; to: '/login' }
 
 /**
  * Pure guard decision for the protected dashboard: signed-in Accounts are

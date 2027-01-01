@@ -19,14 +19,7 @@ export type IconComponent = Component<{ class?: string }>
 
 // One of the 8 WRO logo palette hues (left-to-right rainbow + red)
 export type LogoPaletteColor =
-  | 'blue'
-  | 'cyan'
-  | 'green'
-  | 'lime'
-  | 'yellow'
-  | 'orange'
-  | 'magenta'
-  | 'red'
+  'blue' | 'cyan' | 'green' | 'lime' | 'yellow' | 'orange' | 'magenta' | 'red'
 
 // Info topic definition type
 export interface InfoTopic {

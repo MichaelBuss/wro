@@ -84,7 +84,7 @@ and the delegate. All three stay visible at the call site.
   function's public interface; it is not boilerplate to be tucked into an
   argument position.
 - **No wrapper fights the framework's types.** `createServerFn().validator()
-  .handler()` threads method, inferred input, and inferred return type through a
+.handler()` threads method, inferred input, and inferred return type through a
   fluent generic chain. Preserving all of that through a custom builder is more
   machinery than the ~2 lines per function it would remove.
 - **The cost is ~2 repeated lines per function.** Accepted knowingly as the price

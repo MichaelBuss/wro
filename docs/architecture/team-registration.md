@@ -60,11 +60,11 @@ graph TD
 
 - **Account** is the unit of login (a coach/registrant), not the Team. One
   Account manages one or more Teams and persists across Events (years).
-- **Team**–**Account** is modelled as a *membership relationship*, not a single
+- **Team**–**Account** is modelled as a _membership relationship_, not a single
   owner column. Today exactly one Account manages a Team; the relationship shape
   lets a second coach be added later (an invite flow) with **no migration** — but
   no invite flow is built now.
-- **Event** scopes every Team registration and has a *kind*: **Competition**
+- **Event** scopes every Team registration and has a _kind_: **Competition**
   (ranked, feeds the bracket) or **Gathering** (RSVP/headcount only).
 - **Category** is configured **per Event** (name + age band), because WRO's
   category lineup changes yearly. A Team selects exactly one.
@@ -148,7 +148,7 @@ afterthought:
   retention obligations for a live/completed Competition are a matter for the
   data-retention policy, noted here as a known consideration.)
 
-Data minimisation is applied at the model level: birth *year* not birthdate, and
+Data minimisation is applied at the model level: birth _year_ not birthdate, and
 Organization/email-contact kept optional or contact-only.
 
 ## Fit With the Stack

@@ -22,7 +22,9 @@ export function TipsList(props: TipsListProps) {
               <h3 class="font-sans text-sm-copy font-medium text-foreground mb-1">
                 {tip.title}
               </h3>
-              <p class="text-sm-copy text-muted-foreground">{tip.description}</p>
+              <p class="text-sm-copy text-muted-foreground">
+                {tip.description}
+              </p>
             </div>
           </div>
         )}

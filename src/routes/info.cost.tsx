@@ -22,7 +22,6 @@ function CostPage() {
 
   return (
     <InfoPageLayout icon={topic.icon} title={topic.title}>
-
       <ContentCard>
         <p class="text-lead text-foreground/70 mb-8">{topic.description}</p>
 
@@ -35,7 +34,10 @@ function CostPage() {
               <For each={cost().free_items}>
                 {(item) => (
                   <li class="flex items-start gap-3 text-sm-copy text-foreground/70">
-                    <Check class="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                    <Check
+                      class="w-4 h-4 text-primary shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
                     <span>{item}</span>
                   </li>
                 )}

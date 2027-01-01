@@ -36,7 +36,8 @@ const getScope = (requested: string | undefined): string => {
   return GITHUB_DEFAULT_SCOPE
 }
 
-const githubOrigin = (env: Env): string => env.GITHUB_ORIGIN ?? DEFAULT_GITHUB_ORIGIN
+const githubOrigin = (env: Env): string =>
+  env.GITHUB_ORIGIN ?? DEFAULT_GITHUB_ORIGIN
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
@@ -113,7 +114,10 @@ export const handleAuthFlow = (request: Request, env: Env): Response => {
   })
 }
 
-export const handleCallbackFlow = async (request: Request, env: Env): Promise<Response> => {
+export const handleCallbackFlow = async (
+  request: Request,
+  env: Env,
+): Promise<Response> => {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
   const state = searchParams.get('state')
@@ -166,18 +170,21 @@ export const handleCallbackFlow = async (request: Request, env: Env): Promise<Re
   let response: Response
 
   try {
-    response = await fetch(new URL('/login/oauth/access_token', githubOrigin(env)), {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
+    response = await fetch(
+      new URL('/login/oauth/access_token', githubOrigin(env)),
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          code,
+          client_id: GITHUB_CLIENT_ID,
+          client_secret: GITHUB_CLIENT_SECRET,
+        }),
       },
-      body: JSON.stringify({
-        code,
-        client_id: GITHUB_CLIENT_ID,
-        client_secret: GITHUB_CLIENT_SECRET,
-      }),
-    })
+    )
   } catch {
     return renderPage({
       env,

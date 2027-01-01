@@ -35,28 +35,33 @@ interface StubGitHub {
   port: number
 }
 
-const startStubGitHub = (status: number, payload: unknown): Promise<StubGitHub> => {
+const startStubGitHub = (
+  status: number,
+  payload: unknown,
+): Promise<StubGitHub> => {
   const bodies: Array<Record<string, unknown>> = []
 
   return new Promise((resolve) => {
-    const server: Server = createServer((incoming: IncomingMessage, outgoing) => {
-      const chunks: Array<Buffer> = []
+    const server: Server = createServer(
+      (incoming: IncomingMessage, outgoing) => {
+        const chunks: Array<Buffer> = []
 
-      incoming.on('data', (chunk: Buffer) => {
-        chunks.push(chunk)
-      })
-      incoming.on('end', () => {
-        const raw = Buffer.concat(chunks).toString('utf8')
+        incoming.on('data', (chunk: Buffer) => {
+          chunks.push(chunk)
+        })
+        incoming.on('end', () => {
+          const raw = Buffer.concat(chunks).toString('utf8')
 
-        if (raw !== '' && isRecord(JSON.parse(raw))) {
-          bodies.push(JSON.parse(raw))
-        }
+          if (raw !== '' && isRecord(JSON.parse(raw))) {
+            bodies.push(JSON.parse(raw))
+          }
 
-        outgoing.statusCode = status
-        outgoing.setHeader('Content-Type', 'application/json')
-        outgoing.end(JSON.stringify(payload))
-      })
-    })
+          outgoing.statusCode = status
+          outgoing.setHeader('Content-Type', 'application/json')
+          outgoing.end(JSON.stringify(payload))
+        })
+      },
+    )
 
     void server.listen(0, '127.0.0.1', () => {
       resolve({
@@ -99,7 +104,9 @@ describe('auth flow', () => {
     expect(authorizeURL.searchParams.get('client_id')).toBe(CLIENT_ID)
     expect(authorizeURL.searchParams.get('scope')).toBe('repo,user')
     expect(authorizeURL.searchParams.get('state')).toMatch(/^[0-9a-f]{32}$/)
-    expect(response.headers.getSetCookie()[0]).toMatch(/^csrf-token=github_[0-9a-f]{32}/)
+    expect(response.headers.getSetCookie()[0]).toMatch(
+      /^csrf-token=github_[0-9a-f]{32}/,
+    )
   })
 
   it('rejects unsupported backends with a clean 400 page', async () => {
@@ -114,7 +121,10 @@ describe('auth flow', () => {
     const request = new Request(
       'http://auth.example.test/auth?provider=github&site_id=evil.example.com',
     )
-    const response = handleAuthFlow(request, baseEnv({ ALLOWED_DOMAINS: 'wro-denmark.dk' }))
+    const response = handleAuthFlow(
+      request,
+      baseEnv({ ALLOWED_DOMAINS: 'wro-denmark.dk' }),
+    )
 
     expect(response.status).toBe(400)
     expect(await response.text()).toContain('UNSUPPORTED_DOMAIN')
@@ -142,9 +152,12 @@ describe('auth flow', () => {
   })
 
   it('rejects a callback whose state fails the CSRF check with a clean 400 page', async () => {
-    const request = new Request('http://auth.example.test/callback?code=abc&state=tampered', {
-      headers: { cookie: CSRF_COOKIE },
-    })
+    const request = new Request(
+      'http://auth.example.test/callback?code=abc&state=tampered',
+      {
+        headers: { cookie: CSRF_COOKIE },
+      },
+    )
     const response = await handleCallbackFlow(request, baseEnv())
 
     expect(response.status).toBe(400)
@@ -152,7 +165,9 @@ describe('auth flow', () => {
   })
 
   it('rejects a callback GitHub refuses with a clean 401 page and keeps serving', async () => {
-    const github = await startStubGitHub(200, { error: 'bad_verification_code' })
+    const github = await startStubGitHub(200, {
+      error: 'bad_verification_code',
+    })
 
     try {
       const env = baseEnv({ GITHUB_ORIGIN: `http://127.0.0.1:${github.port}` })
@@ -166,7 +181,11 @@ describe('auth flow', () => {
       expect(response.status).toBe(401)
       expect(await response.text()).toContain('bad_verification_code')
       expect(github.bodies).toEqual([
-        { code: 'bad-code', client_id: CLIENT_ID, client_secret: CLIENT_SECRET },
+        {
+          code: 'bad-code',
+          client_id: CLIENT_ID,
+          client_secret: CLIENT_SECRET,
+        },
       ])
 
       const followUp = handleAuthFlow(
@@ -205,7 +224,9 @@ describe('auth flow', () => {
 
 describe('http server', () => {
   it('serves the flows over real HTTP and answers unknown requests with a clean 404', async () => {
-    const github = await startStubGitHub(200, { error: 'bad_verification_code' })
+    const github = await startStubGitHub(200, {
+      error: 'bad_verification_code',
+    })
     const server = await startServer({
       env: baseEnv({ GITHUB_ORIGIN: `http://127.0.0.1:${github.port}` }),
       host: '127.0.0.1',
@@ -219,14 +240,19 @@ describe('http server', () => {
 
       expect(notFound.status).toBe(404)
 
-      const missingCookie = await fetch(`${base}/callback?code=abc&state=${CSRF_TOKEN}`)
+      const missingCookie = await fetch(
+        `${base}/callback?code=abc&state=${CSRF_TOKEN}`,
+      )
 
       expect(missingCookie.status).toBe(400)
       expect(await missingCookie.text()).toContain('UNSUPPORTED_BACKEND')
 
-      const redirect = await fetch(`${base}/auth?provider=github&site_id=beta.wro-denmark.dk`, {
-        redirect: 'manual',
-      })
+      const redirect = await fetch(
+        `${base}/auth?provider=github&site_id=beta.wro-denmark.dk`,
+        {
+          redirect: 'manual',
+        },
+      )
 
       expect(redirect.status).toBe(302)
     } finally {

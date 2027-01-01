@@ -24,14 +24,12 @@ const getGalleryYear = createServerFn({ method: 'GET' })
 
     return {
       label: group.label,
-      eventGroups: groupPhotosByEvent(group.photos).map(
-        (eventGroup) => ({
-          key: eventGroup.key,
-          label: eventGroup.label,
-          location: eventGroup.location,
-          items: eventGroup.photos.map(toGalleryDisplayItem),
-        }),
-      ),
+      eventGroups: groupPhotosByEvent(group.photos).map((eventGroup) => ({
+        key: eventGroup.key,
+        label: eventGroup.label,
+        location: eventGroup.location,
+        items: eventGroup.photos.map(toGalleryDisplayItem),
+      })),
     }
   })
 

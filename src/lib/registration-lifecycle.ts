@@ -18,11 +18,7 @@ export type RegistrationActor = 'coach' | 'organizer'
 
 /** The distinct actions that move a Team through its lifecycle. */
 export type RegistrationAction =
-  | 'submit'
-  | 'confirm'
-  | 'waitlist'
-  | 'return'
-  | 'withdraw'
+  'submit' | 'confirm' | 'waitlist' | 'return' | 'withdraw'
 
 interface Transition {
   readonly from: RegistrationStatus
